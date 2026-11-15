@@ -1,4 +1,9 @@
-﻿wand:
+﻿update:
+  notice:
+    - "&aDes mises à jour sont disponibles pour SuperMines!"
+    - "&aDernière version: &e%latest_version%"
+    - "&2Télécharger sur Modrinth: <click:open_url:https://modrinth.com/plugin/supermines>https://modrinth.com/plugin/supermines</click>"
+wand:
   name: "&eSuper&aMine &dBaguette de sélection de position"
   lore:
     - "&aClic gauche pour définir la position 1"

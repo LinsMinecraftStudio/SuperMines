@@ -22,6 +22,8 @@ import io.github.lijinhong11.supermines.utils.Constants;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.annotation.ParametersAreNonnullByDefault;
+
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -38,14 +40,16 @@ public final class Mine implements Identified {
     private final String id;
 
     private final World world;
-    private final WeightedRandomMap<BlockSpawnEntry> blockSpawnEntries;
+    private final WeightedRandomMap<@NotNull BlockSpawnEntry> blockSpawnEntries;
 
-    private final List<Treasure> treasures;
+    private final List<@NotNull Treasure> treasures;
     private final Set<String> allowedRankIds;
 
-    private final Set<Integer> warningSeconds;
-
     private final AtomicInteger blocksBroken = new AtomicInteger(0);
+
+    private final Int2ObjectOpenHashMap<@Nullable Component> warningSeconds;
+    private MessageBroadcastMode messageBroadcastMode = getDefaultMessageBroadcastMode();
+    private Component customResetMessage = Component.empty();
 
     private Material displayIcon;
     private Component displayName;
@@ -53,7 +57,6 @@ public final class Mine implements Identified {
     private int regenerateSeconds;
     private boolean onlyFillAirWhenRegenerate;
     private boolean autoPickup;
-    private MessageBroadcastMode messageBroadcastMode = getDefaultMessageBroadcastMode();
     private int requiredRankLevel;
     private Location tpLoc;
 
@@ -152,7 +155,7 @@ public final class Mine implements Identified {
                 requiredRankLevel,
                 allowedRankIds,
                 null,
-                new HashSet<>());
+                new HashMap<>());
     }
 
     @ParametersAreNonnullByDefault
@@ -169,7 +172,7 @@ public final class Mine implements Identified {
             int requiredRankLevel,
             Set<String> allowedRankIds,
             @Nullable Location tpLoc,
-            Set<Integer> warningSeconds) {
+            Map<Integer, Component> warningSeconds) {
         Preconditions.checkArgument(!Strings.isNullOrEmpty(id), "Mine ID cannot be null or empty");
         Preconditions.checkArgument(id.matches(Constants.ID_PATTERN), "Mine ID cannot contain special characters");
 
@@ -184,7 +187,7 @@ public final class Mine implements Identified {
         this.treasures = treasures;
         this.requiredRankLevel = requiredRankLevel;
         this.allowedRankIds = allowedRankIds;
-        this.warningSeconds = warningSeconds;
+        this.warningSeconds = new Int2ObjectOpenHashMap<>(warningSeconds);
         this.tpLoc = tpLoc;
     }
 
@@ -204,7 +207,10 @@ public final class Mine implements Identified {
      * @param id the treasure ID to add
      */
     public void addTreasure(String id) {
-        treasures.add(SuperMinesAPI.getTreasure(id));
+        Treasure treasure = SuperMinesAPI.getTreasure(id);
+        if (treasure != null) {
+            treasures.add(treasure);
+        }
     }
 
     /**
@@ -307,6 +313,24 @@ public final class Mine implements Identified {
      */
     public void removeBlockSpawnEntries(List<PackedBlock> blocks) {
         blocks.forEach(this::removeBlockSpawnEntry);
+    }
+
+    /**
+     * Sets the custom reset message
+     *
+     * @param customResetMessage the custom reset message
+     */
+    public void setCustomResetMessage(@Nullable Component customResetMessage) {
+        this.customResetMessage = customResetMessage;
+    }
+
+    /**
+     * Gets the custom reset message
+     *
+     * @return the custom reset message
+     */
+    public @Nullable Component getCustomResetMessage() {
+        return customResetMessage;
     }
 
     /**
@@ -638,7 +662,25 @@ public final class Mine implements Identified {
      * @return the set of seconds before reset to show warnings
      */
     public Set<Integer> getWarningSeconds() {
-        return this.warningSeconds;
+        return this.warningSeconds.keySet();
+    }
+
+    /**
+     * Sets the corresponding custom warning message
+     *
+     * @param customWarningMessage the corresponding custom warning message
+     */
+    public void getCustomWarningMessage(int warningSecond, @Nullable Component customWarningMessage) {
+        this.warningSeconds.put(warningSecond, customWarningMessage);
+    }
+
+    /**
+     * Gets the corresponding custom warning message
+     *
+     * @return the corresponding custom warning message
+     */
+    public @Nullable Component getCustomWarningMessage(int warningSecond) {
+        return this.warningSeconds.get(warningSecond);
     }
 
     /**
@@ -646,9 +688,9 @@ public final class Mine implements Identified {
      *
      * @param warningSeconds the set of seconds before reset to show warnings
      */
-    public void setWarningSeconds(Set<Integer> warningSeconds) {
+    public void setWarningSeconds(Map<Integer, Component> warningSeconds) {
         this.warningSeconds.clear();
-        this.warningSeconds.addAll(warningSeconds);
+        this.warningSeconds.putAll(warningSeconds);
     }
 
     public Location getCenterLocation() {

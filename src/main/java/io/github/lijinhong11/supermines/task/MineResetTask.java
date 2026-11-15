@@ -19,6 +19,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
+
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -208,7 +210,7 @@ class MineResetTask extends AbstractTask {
     }
 
     private void finishReset() {
-        Bukkit.getGlobalRegionScheduler().run(SuperMines.getInstance(), task -> {
+        Bukkit.getGlobalRegionScheduler().run(SuperMines.getInstance(), tk -> {
             TaskMaker taskMaker = SuperMines.getInstance().getTaskMaker();
             if (!taskMaker.isResetGenerationActive(mine.getId(), generation)) return;
             try {
@@ -219,7 +221,7 @@ class MineResetTask extends AbstractTask {
                     player.getScheduler()
                             .run(
                                     SuperMines.getInstance(),
-                                    playerTask -> {
+                                    t -> {
                                         boolean inside = mine.isPlayerInMine(player);
                                         if (inside) {
                                             player.teleportAsync(
@@ -230,13 +232,18 @@ class MineResetTask extends AbstractTask {
 
                                         if (mine.getMessageBroadcastMode()
                                                 .shouldSend(mine.getWorld().equals(player.getWorld()), inside)) {
-                                            SuperMines.getInstance()
-                                                    .getLanguageManager()
-                                                    .sendMessage(
-                                                            player,
-                                                            "mine.reset",
-                                                            MessageReplacement.replace(
-                                                                    "%mine%", mine.getRawDisplayName()));
+                                            if (mine.getCustomResetMessage() != null) {
+                                                Component parsed = mine.getCustomResetMessage().replaceText(b -> b.matchLiteral("%displayName%").replacement(mine.getDisplayName()));
+                                                player.sendMessage(parsed);
+                                            } else {
+                                                SuperMines.getInstance()
+                                                        .getLanguageManager()
+                                                        .sendMessage(
+                                                                player,
+                                                                "mine.reset",
+                                                                MessageReplacement.replace(
+                                                                        "%mine%", mine.getRawDisplayName()));
+                                            }
                                         }
                                     },
                                     null);

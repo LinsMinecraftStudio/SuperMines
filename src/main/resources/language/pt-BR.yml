@@ -1,3 +1,8 @@
+update:
+  notice:
+    - "&aAtualizações disponíveis para o SuperMines!"
+    - "&aVersão mais recente: &e%latest_version%"
+    - "&2Baixe no Modrinth: <click:open_url:https://modrinth.com/plugin/supermines>https://modrinth.com/plugin/supermines</click>"
 wand:
   name: "&eSuper&aMine &dVarinha de Seleção"
   lore:

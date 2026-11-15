@@ -1,4 +1,10 @@
-﻿wand:
+﻿update:
+  notice:
+    - "&aSuperMines 有新版本了！"
+    - "&a新版本：&e%latest_version%"
+    - "&b在NexusMC下載: <click:open_url:https://www.nexusmc.cn/resources/supermines>https://www.nexusmc.cn/resources/supermines</click>"
+    - "&2在Modrinth下載: <click:open_url:https://modrinth.com/plugin/supermines>https://modrinth.com/plugin/supermines</click>"
+wand:
   name: "&eSuper&aMines &d位置設定魔杖"
   lore:
     - "&a左鍵設定位置 1"

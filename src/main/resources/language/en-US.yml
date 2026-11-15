@@ -1,4 +1,9 @@
-﻿wand:
+﻿update:
+  notice:
+    - "&aSuperMines has updates available!"
+    - "&aLatest Version: &e%latest_version%"
+    - "&2Download at Modrinth: <click:open_url:https://modrinth.com/plugin/supermines>https://modrinth.com/plugin/supermines</click>"
+wand:
   name: "&eSuper&aMine &dPosition Set Wand"
   lore:
     - "&aLeft-Click to set position 1"

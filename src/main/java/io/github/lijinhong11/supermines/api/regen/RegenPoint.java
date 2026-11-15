@@ -6,8 +6,10 @@ import io.github.lijinhong11.mittellib.math.BlockPos;
 import io.github.lijinhong11.mittellib.utils.components.ComponentUtils;
 import io.github.lijinhong11.mittellib.utils.random.WeightedRandomMap;
 import io.github.lijinhong11.supermines.api.iface.Identified;
-import java.util.HashMap;
+
 import java.util.Map;
+
+import it.unimi.dsi.fastutil.objects.Object2DoubleOpenHashMap;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -25,8 +27,8 @@ public final class RegenPoint implements Identified {
     private final World world;
     private final BlockPos pos;
     private final WeightedRandomMap<PackedBlock> blocks = new WeightedRandomMap<>();
-    private final Map<String, Double> rewardChances = new HashMap<>();
-    private final Map<String, Double> periodicRewardChances = new HashMap<>();
+    private final Object2DoubleOpenHashMap<String> rewardChances = new Object2DoubleOpenHashMap<>();
+    private final Object2DoubleOpenHashMap<String> periodicRewardChances = new Object2DoubleOpenHashMap<>();
     private int respawnSeconds;
     private int periodicRewardIntervalBlocks;
     private @NotNull Component displayName;
@@ -161,7 +163,7 @@ public final class RegenPoint implements Identified {
     }
 
     public void removeReward(@NotNull String treasureId) {
-        rewardChances.remove(treasureId);
+        rewardChances.removeDouble(treasureId);
     }
 
     public int getPeriodicRewardIntervalBlocks() {
@@ -184,7 +186,7 @@ public final class RegenPoint implements Identified {
     }
 
     public void removePeriodicReward(@NotNull String treasureId) {
-        periodicRewardChances.remove(treasureId);
+        periodicRewardChances.removeDouble(treasureId);
     }
 
     /**

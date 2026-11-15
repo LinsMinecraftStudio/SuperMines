@@ -3,14 +3,20 @@ package io.github.lijinhong11.supermines.api;
 import io.github.lijinhong11.supermines.SuperMines;
 import io.github.lijinhong11.supermines.api.data.PlayerData;
 import io.github.lijinhong11.supermines.api.data.Rank;
+import io.github.lijinhong11.supermines.api.iface.IGenerateCondition;
 import io.github.lijinhong11.supermines.api.mine.Mine;
 import io.github.lijinhong11.supermines.api.mine.Treasure;
+import io.github.lijinhong11.supermines.api.mine.generation.conditions.ConditionLoader;
 import io.github.lijinhong11.supermines.api.regen.RegenPoint;
 import java.util.Collection;
 import java.util.UUID;
+import java.util.function.Function;
+
 import org.bukkit.Location;
+import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.stringtemplate.v4.ST;
 
 /**
  * The main API class for SuperMines plugin.
@@ -112,6 +118,10 @@ public final class SuperMinesAPI {
 
     public static void setRegenPointRespawnSeconds(@NotNull RegenPoint point, int seconds) {
         SuperMines.getInstance().getRegenPointManager().setRespawnSeconds(point, seconds);
+    }
+
+    public static void registerGenerationCondition(@NotNull String key, @NotNull Function<ConfigurationSection, IGenerateCondition> loader) {
+        ConditionLoader.register(key, loader);
     }
 
     /**
