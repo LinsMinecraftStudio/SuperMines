@@ -59,6 +59,10 @@ command:
       - "<#E5C779>/sm tp/teleport <矿区> <#8EA08C>- <#A7BC9C>传送到矿区"
       - "<#E5C779>/sm setOnlyFillAir <矿区> <true|false> <#8EA08C>- <#A7BC9C>仅填充空气"
       - "<#E5C779>/sm setBroadcastResetMessages <矿区> <ALL|IN_WORLD|IN_MINE|SILENT> <#8EA08C>- <#A7BC9C>设置矿区重置消息发送模式"
+      - "<#E5C779>/sm setCustomResetMessage <矿区> <消息> <#8EA08C>- <#A7BC9C>设置矿区自定义重置消息"
+      - "<#E5C779>/sm clearCustomResetMessage <矿区> <#8EA08C>- <#A7BC9C>清除矿区自定义重置消息"
+      - "<#E5C779>/sm setCustomWarningMessage <矿区> <秒数> <消息> <#8EA08C>- <#A7BC9C>设置预警自定义消息"
+      - "<#E5C779>/sm clearCustomWarningMessage <矿区> <秒数> <#8EA08C>- <#A7BC9C>清除预警自定义消息"
       - "<#E5C779>/sm reset <矿区> <#8EA08C>- <#A7BC9C>重置矿区"
       - "<#E5C779>/sm pos1 [位置] <#8EA08C>- <#A7BC9C>设置位置1"
       - "<#E5C779>/sm pos2 [位置] <#8EA08C>- <#A7BC9C>设置位置2"
@@ -140,6 +144,13 @@ command:
     time-too-long: "&c预警时间不能超过矿区重置时间！"
     started: "&a已启动矿区重置预警任务！"
     stopped: "&a矿区重置预警任务已停止！"
+  custom-reset-message:
+    set: "&a矿区 &b%mine% &a的自定义重置消息已设置。"
+    cleared: "&a矿区 &b%mine% &a的自定义重置消息已清除。"
+  custom-warning-message:
+    set: "&a矿区 &b%mine% &a在重置前 &b%seconds% &a的预警自定义消息已设置。"
+    cleared: "&a矿区 &b%mine% &a在重置前 &b%seconds% &a的预警自定义消息已清除。"
+    not-exists: "&c矿区 &b%mine% &c没有 &b%seconds% &c的重置预警。"
   block-generate:
     success: "&a方块 &d%block% &a已加入矿区 &b%mine%&a，权重为 &b%weight%"
     removed: "&a已移除矿区 &b%mine% &a的生成方块"
@@ -324,9 +335,17 @@ gui:
       prompt: "&e在聊天输入新的重置时间：&b(输入 &6##CANCEL &b取消)"
       name: "&b设置重置时间"
       lore:
-        - "&7点击设置重置时间"
+        - "&7左键点击设置重置时间"
         - "&7单位: 秒"
         - "&7当前: &b%seconds%"
+        - "&7右键点击设置自定义重置消息"
+        - "&7自定义消息: &b%custom_message%"
+      custom_message_prompt: "&e在聊天输入自定义重置消息，可使用 %displayName%：&b(留空则使用默认文案)"
+      custom_message_title: "&e自定义重置消息"
+      custom_message_label: "&7输入矿区重置时发送的消息"
+      custom_message_set: "&a自定义重置消息已设置。"
+      custom_message_cleared: "&a自定义重置消息已清除。"
+      no_custom_message: "未设置"
     set_required_lvl:
       prompt: "&e在聊天输入新的所需等级：&b(输入 &6##CANCEL &b取消)"
       name: "&b设置所需等级"
@@ -346,6 +365,30 @@ gui:
         - "&7IN_MINE：仅矿区内玩家"
         - "&7SILENT：不发送重置和预警消息"
         - "&7当前: &b%mode%"
+    reset_warnings:
+      name: "&e重置预警"
+      lore:
+        - "&7点击管理重置预警及其自定义消息"
+        - "&7左键点击预警设置自定义消息"
+        - "&7右键点击预警将其移除"
+        - "&7Shift+右键点击预警清除自定义消息"
+        - "&7当前: &b%amount%"
+      title: "&e&l重置预警"
+      add_prompt: "&e输入重置前的秒数，随后可输入该预警的自定义消息：&b(消息可留空)"
+      time-too-long: "&c预警时间至少为 1 秒，并且必须小于矿区重置时间。"
+      each:
+        name: "&e预警: 重置前 &b%seconds%s"
+        lore:
+          - "&7自定义消息: &b%custom_message%"
+          - "&7左键点击设置自定义消息"
+          - "&7右键点击移除此预警"
+          - "&7Shift+右键点击清除自定义消息"
+      custom_message_prompt: "&e输入重置前 &b%seconds%s &e的自定义预警消息，可使用 %time%：&b(留空则使用默认文案)"
+      custom_message_title: "&e自定义预警消息"
+      custom_message_label: "&7输入矿区重置前发送的消息"
+      custom_message_set: "&a自定义预警消息已设置。"
+      custom_message_cleared: "&a自定义预警消息已清除。"
+      no_custom_message: "未设置"
     auto_pickup:
       name: "&e自动拾取"
       lore:

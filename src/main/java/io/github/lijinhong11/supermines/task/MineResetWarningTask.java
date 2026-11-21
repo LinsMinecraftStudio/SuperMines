@@ -31,7 +31,11 @@ class MineResetWarningTask extends AbstractTask {
                                         .shouldSend(mine.getWorld().equals(p.getWorld()), mine.isPlayerInMine(p))) {
                                     Component customWarningMessage = mine.getCustomWarningMessage(second);
                                     if (customWarningMessage != null) {
-                                        Component parsed = customWarningMessage.replaceText(b -> b.matchLiteral("%time%").replacement(countdown));
+                                        Component parsed = customWarningMessage
+                                                .replaceText(b ->
+                                                        b.matchLiteral("%time%").replacement(countdown))
+                                                .replaceText(b -> b.matchLiteral("%displayName%")
+                                                        .replacement(mine.getDisplayName()));
                                         p.sendMessage(parsed);
                                     } else {
                                         SuperMines.getInstance()
@@ -40,8 +44,7 @@ class MineResetWarningTask extends AbstractTask {
                                                         p,
                                                         "mine.reset_warning",
                                                         mineName,
-                                                        MessageReplacement.replace(
-                                                                "%time%", countdown));
+                                                        MessageReplacement.replace("%time%", countdown));
                                     }
                                 }
                             },

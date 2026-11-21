@@ -36,7 +36,7 @@ SuperMines is a free, open-source mine plugin for Paper servers. It combines aut
 
 The importer reads YAML files in `plugins/CataMines/mines/` or `plugins/MineResetLite/mines/`, saves mines to `plugins/SuperMines/data/mines.yml`, and starts their reset schedules. It does not immediately fill mines; use `/sm reset <mineId>` when needed. The source plugin does not need to be installed or enabled, and its files are left intact.
 
-Supported formats are CataMines 2.x (`Mine`, based on 2.5.11) and MineResetLite (`mine`). Imported settings include cuboid boundaries, block weights and states, reset intervals, warnings, air-only filling, and teleport locations. MineResetLite minutes are converted to seconds, incomplete compositions keep their remaining air percentage, and fixed surface blocks become generation conditions. Numeric block IDs such as `1:0` require WorldEdit or FAWE for conversion.
+Supported formats are CataMines 2.x (`Mine`, based on 2.5.11) and MineResetLite (`mine`). Imported settings include cuboid boundaries, block weights and states, reset intervals, warnings, custom reset and warning messages, air-only filling, and teleport locations. MineResetLite minutes are converted to seconds, incomplete compositions keep their remaining air percentage, and fixed surface blocks become generation conditions. Numeric block IDs such as `1:0` require WorldEdit or FAWE for conversion.
 
 MineResetLite message modes are also imported. Keep `plugins/MineResetLite/config.yml` so its global broadcast settings can be saved as independent per-mine modes. Priority is:
 
@@ -48,6 +48,8 @@ MineResetLite message modes are also imported. Keep `plugins/MineResetLite/confi
 | None enabled | `ALL` |
 
 Original MRL's nearby option checks mine boundaries, not a distance radius. A missing or empty configuration uses MRL's original defaults; unreadable or invalid configuration stops migration with an error. Original MRL's `isSilent` only suppresses reset announcements, whereas SM's `SILENT` also suppresses warnings; migration reports this difference.
+
+Custom messages are imported as per-mine custom messages. CataMines' `warn.resetMessage` and `warn.warnMessage` become the mine's custom reset message and the custom message for every imported warning; a mine left on `default` keeps SuperMines' built-in text. MineResetLite only has global messages, so a customized `mineAutoResetBroadcast` or `mineWarningBroadcast` in `plugins/MineResetLite/phrases.properties` is applied to every imported mine; lines that still match MRL's default text are skipped. Placeholders are translated: `%mine%` and `%0%` become `%displayName%`, `%seconds%` and `%1%` become `%time%`, and CataMines' `/n` becomes a line break. MRL's manual reset line (`mineResetBroadcast`) is not imported because it includes the player name. Imported messages can be changed later with `/sm setCustomResetMessage`, `/sm setCustomWarningMessage`, or in the mine management GUI.
 
 Existing mine IDs are skipped, including saved mines whose worlds have not loaded. Invalid data, unknown blocks, unloaded worlds, and creation cancelled by another plugin are reported and skipped. You can fix those entries and run the command again.
 

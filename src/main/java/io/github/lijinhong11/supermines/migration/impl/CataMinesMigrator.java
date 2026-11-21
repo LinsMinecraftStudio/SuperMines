@@ -42,14 +42,15 @@ public final class CataMinesMigrator extends AbstractMineMigrator {
         }
         if (!"TIME".equals(mode)) addNote(notes, "percentage-reset");
         if ("PERCENTAGE".equals(mode) || flag(mine, "isStopped", false)) seconds = 0;
-        Set<Integer> warnings = new LinkedHashSet<>();
-        if (mine.get("warn") instanceof Map<?, ?> warn && flag(warn, "enableWarn", false)) {
-            warnings = warnings(warn.get("warnSeconds"), 1, seconds);
-        }
+        Map<?, ?> warn = mine.get("warn") instanceof Map<?, ?> warnSection ? warnSection : Map.of();
+        Set<Integer> warnings =
+                flag(warn, "enableWarn", false) ? warnings(warn.get("warnSeconds"), 1, seconds) : new LinkedHashSet<>();
         if (number(value(mine, "minEfficiencyLvl", 0), "minEfficiencyLvl") > 0) {
             addNote(notes, "tool-restrictions");
         }
         if (mine.get("teleportResetLocation") != null) addNote(notes, "reset-teleport");
+        String customResetMessage = message(warn.get("resetMessage"), false);
+        String customWarningMessage = message(warn.get("warnMessage"), true);
         return new MineData(
                 id,
                 world,
@@ -62,6 +63,21 @@ public final class CataMinesMigrator extends AbstractMineMigrator {
                 null,
                 warnings,
                 null,
+                customResetMessage,
+                customWarningMessage,
                 notes);
+    }
+
+    /**
+     * Converts a CataMines message into a SuperMines custom message.
+     * CataMines keeps the literal value "default" when a mine uses its global messages.
+     */
+    private static String message(Object value, boolean warning) {
+        if (value == null) return null;
+        String message = value.toString();
+        if (message.isBlank() || message.equalsIgnoreCase("default")) return null;
+        message = message.replace("/n", "\n").replace("%mine%", "%displayName%");
+        if (warning) message = message.replace("%seconds%", "%time%");
+        return message;
     }
 }

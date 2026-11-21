@@ -58,6 +58,10 @@ command:
       - "<#E5C779>/sm tp/teleport <mine> <#8EA08C>- <#A7BC9C>Teleport to the mine"
       - "<#E5C779>/sm setOnlyFillAir <mine> <onlyFillAir> <#8EA08C>- <#A7BC9C>Set mine only fill air when reset"
       - "<#E5C779>/sm setBroadcastResetMessages <mine> <ALL|IN_WORLD|IN_MINE|SILENT> <#8EA08C>- <#A7BC9C>Set the mine's reset message mode"
+      - "<#E5C779>/sm setCustomResetMessage <mine> <message> <#8EA08C>- <#A7BC9C>Set the mine's custom reset message"
+      - "<#E5C779>/sm clearCustomResetMessage <mine> <#8EA08C>- <#A7BC9C>Clear the mine's custom reset message"
+      - "<#E5C779>/sm setCustomWarningMessage <mine> <restSeconds> <message> <#8EA08C>- <#A7BC9C>Set a warning's custom message"
+      - "<#E5C779>/sm clearCustomWarningMessage <mine> <restSeconds> <#8EA08C>- <#A7BC9C>Clear a warning's custom message"
       - "<#E5C779>/sm reset <mine> <#8EA08C>- <#A7BC9C>Reset a mine"
       - "<#E5C779>/sm pos1 [position] <#8EA08C>- <#A7BC9C>Set the position 1 of an area"
       - "<#E5C779>/sm pos2 [position] <#8EA08C>- <#A7BC9C>Set the position 2 of an area"
@@ -139,6 +143,13 @@ command:
     time-too-long: "&cThe reset time should not exceed the mine's reset time!"
     started: "&aThe mine's reset warning task will be started!"
     stopped: "&aThe mine's reset warning task has been stopped!"
+  custom-reset-message:
+    set: "&aThe custom reset message of mine &b%mine% &ahas been set."
+    cleared: "&aThe custom reset message of mine &b%mine% &ahas been cleared."
+  custom-warning-message:
+    set: "&aThe custom warning message for &b%seconds% &abefore reset in mine &b%mine% &ahas been set."
+    cleared: "&aThe custom warning message for &b%seconds% &abefore reset in mine &b%mine% &ahas been cleared."
+    not-exists: "&cMine &b%mine% &chas no reset warning at &b%seconds%&c."
   block-generate:
     success: "&aNow the block &d%block% &awill be generated in the &b%mine% &amine with weight &b%weight%"
     removed: "&aThe block generate is removed from &b%mine% &asuccessfully!"
@@ -323,9 +334,17 @@ gui:
       prompt: "&eEnter the new reset time in the chat: &b(type &6##CANCEL &bto cancel)"
       name: "&bSet Reset Time"
       lore:
-        - "&7Click to set the reset time of the mine"
+        - "&7Left-click to set the reset time of the mine"
         - "&7Unit: Second(s)"
         - "&7Current: &b%seconds%"
+        - "&7Right-click to set the custom reset message"
+        - "&7Custom message: &b%custom_message%"
+      custom_message_prompt: "&eEnter the custom reset message in the chat, %displayName% is available: &b(leave empty to use the default text)"
+      custom_message_title: "&eCustom reset message"
+      custom_message_label: "&7Enter the message sent when the mine resets"
+      custom_message_set: "&aThe custom reset message has been set."
+      custom_message_cleared: "&aThe custom reset message has been cleared."
+      no_custom_message: "Not set"
     set_required_lvl:
       prompt: "&eEnter the new required rank level in the chat: &b(type &6##CANCEL &bto cancel)"
       name: "&bSet Required Rank Level"
@@ -345,6 +364,30 @@ gui:
         - "&7IN_MINE: players inside the mine"
         - "&7SILENT: no reset or warning messages"
         - "&7Current: &b%mode%"
+    reset_warnings:
+      name: "&eReset Warnings"
+      lore:
+        - "&7Click to manage reset warnings and their custom messages"
+        - "&7Left-click a warning to set its custom message"
+        - "&7Right-click a warning to remove it"
+        - "&7Shift+Right-click a warning to clear its custom message"
+        - "&7Current: &b%amount%"
+      title: "&e&lReset Warnings"
+      add_prompt: "&eEnter the seconds before reset, then you can add its custom message: &b(the message can be left empty)"
+      time-too-long: "&cThe warning time must be at least 1 second and less than the mine's reset time."
+      each:
+        name: "&eWarning: &b%seconds%s before reset"
+        lore:
+          - "&7Custom message: &b%custom_message%"
+          - "&7Left-click to set the custom message"
+          - "&7Right-click to remove this warning"
+          - "&7Shift+Right-click to clear the custom message"
+      custom_message_prompt: "&eEnter the custom warning message for &b%seconds%s &ebefore reset, %time% is available: &b(leave empty to use the default text)"
+      custom_message_title: "&eCustom warning message"
+      custom_message_label: "&7Enter the message sent before the mine resets"
+      custom_message_set: "&aThe custom warning message has been set."
+      custom_message_cleared: "&aThe custom warning message has been cleared."
+      no_custom_message: "Not set"
     auto_pickup:
       name: "&eAuto Pickup"
       lore:

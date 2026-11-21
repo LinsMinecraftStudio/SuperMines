@@ -19,11 +19,10 @@ import io.github.lijinhong11.supermines.api.iface.Identified;
 import io.github.lijinhong11.supermines.api.mine.generation.BlockSpawnEntry;
 import io.github.lijinhong11.supermines.managers.database.StringRankSet;
 import io.github.lijinhong11.supermines.utils.Constants;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.annotation.ParametersAreNonnullByDefault;
-
-import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -49,7 +48,7 @@ public final class Mine implements Identified {
 
     private final Int2ObjectOpenHashMap<@Nullable Component> warningSeconds;
     private MessageBroadcastMode messageBroadcastMode = getDefaultMessageBroadcastMode();
-    private Component customResetMessage = Component.empty();
+    private @Nullable Component customResetMessage;
 
     private Material displayIcon;
     private Component displayName;
@@ -666,11 +665,29 @@ public final class Mine implements Identified {
     }
 
     /**
+     * Adds a warning second without a custom message.
+     *
+     * @param warningSecond the seconds before reset to show a warning
+     */
+    public void addWarningSecond(int warningSecond) {
+        this.warningSeconds.put(warningSecond, null);
+    }
+
+    /**
+     * Removes a warning second and its custom message.
+     *
+     * @param warningSecond the warning second to remove
+     */
+    public void removeWarningSecond(int warningSecond) {
+        this.warningSeconds.remove(warningSecond);
+    }
+
+    /**
      * Sets the corresponding custom warning message
      *
      * @param customWarningMessage the corresponding custom warning message
      */
-    public void getCustomWarningMessage(int warningSecond, @Nullable Component customWarningMessage) {
+    public void setCustomWarningMessage(int warningSecond, @Nullable Component customWarningMessage) {
         this.warningSeconds.put(warningSecond, customWarningMessage);
     }
 
@@ -691,6 +708,18 @@ public final class Mine implements Identified {
     public void setWarningSeconds(Map<Integer, Component> warningSeconds) {
         this.warningSeconds.clear();
         this.warningSeconds.putAll(warningSeconds);
+    }
+
+    /**
+     * Sets the warning seconds for reset notifications, without custom messages.
+     *
+     * @param warningSeconds the set of seconds before reset to show warnings
+     */
+    public void setWarningSeconds(Set<Integer> warningSeconds) {
+        this.warningSeconds.clear();
+        for (int warningSecond : warningSeconds) {
+            this.warningSeconds.put(warningSecond, null);
+        }
     }
 
     public Location getCenterLocation() {

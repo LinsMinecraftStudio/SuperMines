@@ -23,6 +23,7 @@ import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.logging.Level;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -174,7 +175,16 @@ public final class MineMigration {
                 blocks,
                 data.resetSeconds(),
                 data.onlyFillAir());
-        mine.setWarningSeconds(data.warnings());
+        Component customWarningMessage =
+                data.customWarningMessage() == null ? null : ComponentUtils.deserialize(data.customWarningMessage());
+        Map<Integer, Component> warningMessages = new LinkedHashMap<>();
+        for (int second : data.warnings()) {
+            warningMessages.put(second, customWarningMessage);
+        }
+        mine.setWarningSeconds(warningMessages);
+        if (data.customResetMessage() != null) {
+            mine.setCustomResetMessage(ComponentUtils.deserialize(data.customResetMessage()));
+        }
         if (data.messageBroadcastMode() != null) mine.setMessageBroadcastMode(data.messageBroadcastMode());
         if (data.teleport() != null) mine.setTeleportLocation(location(data.teleport()));
         return mine;

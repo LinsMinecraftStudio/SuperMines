@@ -59,6 +59,10 @@ command:
       - "<#E5C779>/sm tp/teleport <礦區> <#8EA08C>- <#A7BC9C>傳送到礦區"
       - "<#E5C779>/sm setOnlyFillAir <礦區> <true|false> <#8EA08C>- <#A7BC9C>僅填充空氣"
       - "<#E5C779>/sm setBroadcastResetMessages <礦區> <ALL|IN_WORLD|IN_MINE|SILENT> <#8EA08C>- <#A7BC9C>設定礦區重置訊息發送模式"
+      - "<#E5C779>/sm setCustomResetMessage <礦區> <訊息> <#8EA08C>- <#A7BC9C>設定礦區自訂重置訊息"
+      - "<#E5C779>/sm clearCustomResetMessage <礦區> <#8EA08C>- <#A7BC9C>清除礦區自訂重置訊息"
+      - "<#E5C779>/sm setCustomWarningMessage <礦區> <秒數> <訊息> <#8EA08C>- <#A7BC9C>設定預警自訂訊息"
+      - "<#E5C779>/sm clearCustomWarningMessage <礦區> <秒數> <#8EA08C>- <#A7BC9C>清除預警自訂訊息"
       - "<#E5C779>/sm reset <礦區> <#8EA08C>- <#A7BC9C>重置礦區"
       - "<#E5C779>/sm pos1 [位置] <#8EA08C>- <#A7BC9C>設定位置 1"
       - "<#E5C779>/sm pos2 [位置] <#8EA08C>- <#A7BC9C>設定位置 2"
@@ -140,6 +144,13 @@ command:
     time-too-long: "&c預警時間不能超過礦區重置時間！"
     started: "&a已啟動礦區重置預警任務！"
     stopped: "&a礦區重置預警任務已停止！"
+  custom-reset-message:
+    set: "&a礦區 &b%mine% &a的自訂重置訊息已設定。"
+    cleared: "&a礦區 &b%mine% &a的自訂重置訊息已清除。"
+  custom-warning-message:
+    set: "&a礦區 &b%mine% &a在重置前 &b%seconds% &a的預警自訂訊息已設定。"
+    cleared: "&a礦區 &b%mine% &a在重置前 &b%seconds% &a的預警自訂訊息已清除。"
+    not-exists: "&c礦區 &b%mine% &c沒有 &b%seconds% &c的重置預警。"
   block-generate:
     success: "&a方塊 &d%block% &a已加入礦區 &b%mine%&a，權重為 &b%weight%"
     removed: "&a已移除礦區 &b%mine% &a的生成方塊"
@@ -324,9 +335,17 @@ gui:
       prompt: "&e在聊天輸入新的重置時間：&b(輸入 &6##CANCEL &b取消)"
       name: "&b設定重置時間"
       lore:
-        - "&7點擊設定重置時間"
+        - "&7左鍵點擊設定重置時間"
         - "&7單位: 秒"
         - "&7目前: &b%seconds%"
+        - "&7右鍵點擊設定自訂重置訊息"
+        - "&7自訂訊息: &b%custom_message%"
+      custom_message_prompt: "&e在聊天輸入自訂重置訊息，可使用 %displayName%：&b(留空則使用預設文案)"
+      custom_message_title: "&e自訂重置訊息"
+      custom_message_label: "&7輸入礦區重置時發送的訊息"
+      custom_message_set: "&a自訂重置訊息已設定。"
+      custom_message_cleared: "&a自訂重置訊息已清除。"
+      no_custom_message: "未設定"
     set_required_lvl:
       prompt: "&e在聊天輸入新的所需等級：&b(輸入 &6##CANCEL &b取消)"
       name: "&b設定所需等級"
@@ -346,6 +365,30 @@ gui:
         - "&7IN_MINE：僅礦區內玩家"
         - "&7SILENT：不發送重置與預警訊息"
         - "&7目前: &b%mode%"
+    reset_warnings:
+      name: "&e重置預警"
+      lore:
+        - "&7點擊管理重置預警及其自訂訊息"
+        - "&7左鍵點擊預警設定自訂訊息"
+        - "&7右鍵點擊預警將其移除"
+        - "&7Shift+右鍵點擊預警清除自訂訊息"
+        - "&7目前: &b%amount%"
+      title: "&e&l重置預警"
+      add_prompt: "&e輸入重置前的秒數，隨後可輸入該預警的自訂訊息：&b(訊息可留空)"
+      time-too-long: "&c預警時間至少為 1 秒，且必須小於礦區重置時間。"
+      each:
+        name: "&e預警: 重置前 &b%seconds%s"
+        lore:
+          - "&7自訂訊息: &b%custom_message%"
+          - "&7左鍵點擊設定自訂訊息"
+          - "&7右鍵點擊移除此預警"
+          - "&7Shift+右鍵點擊清除自訂訊息"
+      custom_message_prompt: "&e輸入重置前 &b%seconds%s &e的自訂預警訊息，可使用 %time%：&b(留空則使用預設文案)"
+      custom_message_title: "&e自訂預警訊息"
+      custom_message_label: "&7輸入礦區重置前發送的訊息"
+      custom_message_set: "&a自訂預警訊息已設定。"
+      custom_message_cleared: "&a自訂預警訊息已清除。"
+      no_custom_message: "未設定"
     auto_pickup:
       name: "&e自動拾取"
       lore:

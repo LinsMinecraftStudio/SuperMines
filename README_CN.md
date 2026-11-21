@@ -37,7 +37,7 @@ SuperMines 是一款免费开源的 Paper 矿区插件，用自动重置、条�
 
 迁移会读取 `plugins/CataMines/mines/` 或 `plugins/MineResetLite/mines/` 中的 YAML 文件，将矿区保存到 `plugins/SuperMines/data/mines.yml`，并启动定时重置。命令不会立即填充矿区；需要时执行 `/sm reset <矿区ID>`。旧插件无需安装或启用，源文件不会被修改。
 
-支持 CataMines 2.x（按 2.5.11 的 `Mine` 格式读取）和 MineResetLite 的 `mine` 格式：长方体范围、方块比例及方块状态、重置周期、预警时间、仅填充空气模式和传送点。MineResetLite 的分钟数会转换成秒；总比例不足 100% 时保留空气占比，固定表层方块会转换为生成条件。数字方块 ID（如 `1:0`）需要安装 WorldEdit 或 FAWE 才能转换。
+支持 CataMines 2.x（按 2.5.11 的 `Mine` 格式读取）和 MineResetLite 的 `mine` 格式：长方体范围、方块比例及方块状态、重置周期、预警时间、自定义重置/预警文案、仅填充空气模式和传送点。MineResetLite 的分钟数会转换成秒；总比例不足 100% 时保留空气占比，固定表层方块会转换为生成条件。数字方块 ID（如 `1:0`）需要安装 WorldEdit 或 FAWE 才能转换。
 
 MineResetLite 的消息模式也会随矿区迁移。请保留 `plugins/MineResetLite/config.yml`，迁移器会读取全局广播范围，并保存为各矿区的独立设置，优先级如下：
 
@@ -49,6 +49,8 @@ MineResetLite 的消息模式也会随矿区迁移。请保留 `plugins/MineRese
 | 以上均未启用 | `ALL` |
 
 MRL 原版的 `broadcast-nearby-only` 实际仅向矿区内玩家发送，并非按距离发送。配置文件缺失或为空时使用 MRL 原版默认值；配置无法读取或格式无效时停止迁移并报告。注意：MRL 原版的 `isSilent` 仅控制重置公告，SM 的 `SILENT` 同时关闭重置预警，迁移时会提示此差异。
+
+自定义文案会保存为各矿区的自定义消息。CataMines 的 `warn.resetMessage` 和 `warn.warnMessage` 分别转换为矿区的自定义重置消息和所有已导入预警的自定义预警消息；值为 `default` 的矿区保留 SuperMines 内置文案。MineResetLite 只有全局文案，因此 `plugins/MineResetLite/phrases.properties` 中被修改过的 `mineAutoResetBroadcast` 和 `mineWarningBroadcast` 会应用到每个导入的矿区；仍与 MRL 默认文本一致的行会被跳过。占位符会自动转换：`%mine%` 和 `%0%` 改为 `%displayName%`，`%seconds%` 和 `%1%` 改为 `%time%`，CataMines 的 `/n` 改为换行。MRL 的手动重置文案 `mineResetBroadcast` 不会导入，因为它包含玩家名。导入后的文案可用 `/sm setCustomResetMessage`、`/sm setCustomWarningMessage` 或矿区管理 GUI 修改。
 
 已有同 ID 的矿区会跳过，包括世界尚未加载的已保存矿区。无效数据、未知方块、未加载的世界及被其他插件取消的创建会跳过并报告，修正后可重新执行命令。
 

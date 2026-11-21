@@ -58,6 +58,10 @@ command:
       - "<#E5C779>/sm tp/teleport <mine> <#8EA08C>- <#A7BC9C>Teleportar para a mina"
       - "<#E5C779>/sm setOnlyFillAir <mine> <onlyFillAir> <#8EA08C>- <#A7BC9C>Definir mina para preencher só ar"
       - "<#E5C779>/sm setBroadcastResetMessages <mine> <ALL|IN_WORLD|IN_MINE|SILENT> <#8EA08C>- <#A7BC9C>Definir modo das mensagens de reset da mina"
+      - "<#E5C779>/sm setCustomResetMessage <mine> <mensagem> <#8EA08C>- <#A7BC9C>Definir a mensagem de reset personalizada"
+      - "<#E5C779>/sm clearCustomResetMessage <mine> <#8EA08C>- <#A7BC9C>Limpar a mensagem de reset personalizada"
+      - "<#E5C779>/sm setCustomWarningMessage <mine> <restSeconds> <mensagem> <#8EA08C>- <#A7BC9C>Definir a mensagem de aviso personalizada"
+      - "<#E5C779>/sm clearCustomWarningMessage <mine> <restSeconds> <#8EA08C>- <#A7BC9C>Limpar a mensagem de aviso personalizada"
       - "<#E5C779>/sm reset <mine> <#8EA08C>- <#A7BC9C>Resetar uma mina"
       - "<#E5C779>/sm pos1 [position] <#8EA08C>- <#A7BC9C>Definir posição 1 de uma área"
       - "<#E5C779>/sm pos2 [position] <#8EA08C>- <#A7BC9C>Definir posição 2 de uma área"
@@ -139,6 +143,13 @@ command:
     time-too-long: "&cO tempo de reset não deve exceder o tempo de reset da mina!"
     started: "&aO aviso de reset da mina será iniciado!"
     stopped: "&aO aviso de reset da mina foi parado!"
+  custom-reset-message:
+    set: "&aA mensagem de reset personalizada da mina &b%mine% &afoi definida."
+    cleared: "&aA mensagem de reset personalizada da mina &b%mine% &afoi limpa."
+  custom-warning-message:
+    set: "&aA mensagem de aviso personalizada para &b%seconds% &aantes do reset da mina &b%mine% &afoi definida."
+    cleared: "&aA mensagem de aviso personalizada para &b%seconds% &aantes do reset da mina &b%mine% &afoi limpa."
+    not-exists: "&cA mina &b%mine% &cnão tem aviso de reset em &b%seconds%&c."
   block-generate:
     success: "&aAgora o bloco &d%block% &aserá gerado na mina &b%mine% &acom peso &b%weight%"
     removed: "&aA geração do bloco foi removida da mina &b%mine% &acom sucesso!"
@@ -323,9 +334,17 @@ gui:
       prompt: "&eDigite o novo tempo de reset no chat: &b(digite &6##CANCEL &bpara cancelar)"
       name: "&bDefinir Tempo de Reset"
       lore:
-        - "&7Clique para definir o tempo de reset da mina"
+        - "&7Clique esquerdo para definir o tempo de reset da mina"
         - "&7Unidade: Segundo(s)"
         - "&7Atual: &b%seconds%"
+        - "&7Clique direito para definir a mensagem de reset personalizada"
+        - "&7Mensagem personalizada: &b%custom_message%"
+      custom_message_prompt: "&eDigite a mensagem de reset personalizada, %displayName% está disponível: &b(deixe vazio para usar o texto padrão)"
+      custom_message_title: "&eMensagem de reset personalizada"
+      custom_message_label: "&7Digite a mensagem enviada quando a mina reseta"
+      custom_message_set: "&aA mensagem de reset personalizada foi definida."
+      custom_message_cleared: "&aA mensagem de reset personalizada foi removida."
+      no_custom_message: "Não definida"
     set_required_lvl:
       prompt: "&eDigite o novo nível de cargo necessário no chat: &b(digite &6##CANCEL &bpara cancelar)"
       name: "&bDefinir Nível de Cargo Necessário"
@@ -345,6 +364,30 @@ gui:
         - "&7IN_MINE: jogadores dentro da mina"
         - "&7SILENT: sem mensagens de reset ou avisos"
         - "&7Modo atual: &b%mode%"
+    reset_warnings:
+      name: "&eAvisos de reset"
+      lore:
+        - "&7Clique para gerenciar avisos e suas mensagens personalizadas"
+        - "&7Clique esquerdo em um aviso para definir a mensagem"
+        - "&7Clique direito em um aviso para removê-lo"
+        - "&7Shift + clique direito para limpar a mensagem personalizada"
+        - "&7Atual: &b%amount%"
+      title: "&e&lAvisos de reset"
+      add_prompt: "&eDigite os segundos antes do reset, a mensagem personalizada pode ser adicionada depois: &b(a mensagem pode ficar vazia)"
+      time-too-long: "&cO aviso deve ter pelo menos 1 segundo e ser menor que o tempo de reset da mina."
+      each:
+        name: "&eAviso: &b%seconds%s antes do reset"
+        lore:
+          - "&7Mensagem personalizada: &b%custom_message%"
+          - "&7Clique esquerdo para definir a mensagem personalizada"
+          - "&7Clique direito para remover este aviso"
+          - "&7Shift + clique direito para limpar a mensagem personalizada"
+      custom_message_prompt: "&eDigite a mensagem de aviso para &b%seconds%s &eantes do reset, %time% está disponível: &b(deixe vazio para usar o texto padrão)"
+      custom_message_title: "&eMensagem de aviso personalizada"
+      custom_message_label: "&7Digite a mensagem enviada antes do reset da mina"
+      custom_message_set: "&aA mensagem de aviso personalizada foi definida."
+      custom_message_cleared: "&aA mensagem de aviso personalizada foi limpa."
+      no_custom_message: "Não definida"
     auto_pickup:
       name: "&eColeta Automática"
       lore:

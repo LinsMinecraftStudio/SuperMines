@@ -5,9 +5,12 @@ import io.github.lijinhong11.mittellib.utils.StringUtils;
 import io.github.lijinhong11.supermines.SuperMines;
 import io.github.lijinhong11.supermines.api.iface.Identified;
 import io.github.lijinhong11.supermines.api.mine.MessageBroadcastMode;
+import io.github.lijinhong11.supermines.api.mine.Mine;
 import io.github.lijinhong11.supermines.api.mine.Treasure;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
@@ -121,14 +124,32 @@ public class Constants {
                                 p,
                                 MessageReplacement.replace("%material%", m.toString()));
 
-        public static final BiFunction<Player, Integer, ItemStack> SET_REGEN_SECONDS =
-                (p, i) -> SuperMines.getInstance()
-                        .getLanguageManager()
-                        .getMessagedItem(
-                                Material.CLOCK,
-                                "gui.mine-management.set_regen_seconds",
-                                p,
-                                MessageReplacement.replace("%seconds%", String.valueOf(i)));
+        public static final BiFunction<Player, Mine, ItemStack> SET_REGEN_SECONDS = (p, mine) -> {
+            Component customMessageComponent = mine.getCustomResetMessage();
+            String customMessage = customMessageComponent == null
+                    ? SuperMines.getInstance()
+                            .getLanguageManager()
+                            .getMsg(p, "gui.mine-management.set_regen_seconds.no_custom_message")
+                    : PlainTextComponentSerializer.plainText().serialize(customMessageComponent);
+            return SuperMines.getInstance()
+                    .getLanguageManager()
+                    .getMessagedItem(
+                            Material.CLOCK,
+                            "gui.mine-management.set_regen_seconds",
+                            p,
+                            MessageReplacement.replace("%seconds%", String.valueOf(mine.getRegenerateSeconds())),
+                            MessageReplacement.replace("%custom_message%", customMessage));
+        };
+
+        public static final BiFunction<Player, Mine, ItemStack> RESET_WARNINGS = (p, mine) -> SuperMines.getInstance()
+                .getLanguageManager()
+                .getMessagedItem(
+                        Material.NOTE_BLOCK,
+                        "gui.mine-management.reset_warnings",
+                        p,
+                        MessageReplacement.replace(
+                                "%amount%",
+                                String.valueOf(mine.getWarningSeconds().size())));
 
         public static final BiFunction<Player, Boolean, ItemStack> ONLY_FILL_AIR = (p, b) -> SuperMines.getInstance()
                 .getLanguageManager()

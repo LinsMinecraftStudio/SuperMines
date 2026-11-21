@@ -19,6 +19,7 @@ import io.github.lijinhong11.supermines.utils.MineBlocks;
 import java.io.IOException;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -165,9 +166,29 @@ public class MineManager extends AbstractFileObjectManager<Mine> {
             allowedRankIds.addAll(section.getStringList("allowedRankIds"));
         }
 
-        Set<Integer> resetWarningSeconds = new HashSet<>();
+        Map<Integer, Component> resetWarningSeconds = new HashMap<>();
         if (section.contains("resetWarningSeconds")) {
-            resetWarningSeconds.addAll(section.getIntegerList("resetWarningSeconds"));
+            for (int second : section.getIntegerList("resetWarningSeconds")) {
+                resetWarningSeconds.put(second, null);
+            }
+        }
+        ConfigurationSection warningMessageSection = section.getConfigurationSection("resetWarningMessages");
+        if (warningMessageSection != null) {
+            for (String key : warningMessageSection.getKeys(false)) {
+                int second;
+                try {
+                    second = Integer.parseInt(key);
+                } catch (NumberFormatException exception) {
+                    SuperMines.getInstance()
+                            .getLogger()
+                            .warning("Skipping invalid warning message second '%s' in mine '%s'".formatted(key, id));
+                    continue;
+                }
+                String message = warningMessageSection.getString(key);
+                if (!Strings.isNullOrEmpty(message)) {
+                    resetWarningSeconds.put(second, MiniMessage.miniMessage().deserialize(message));
+                }
+            }
         }
 
         Mine mine = new Mine(
@@ -185,6 +206,10 @@ public class MineManager extends AbstractFileObjectManager<Mine> {
                 loc,
                 resetWarningSeconds);
         mine.setAutoPickup(section.getBoolean("autoPickup", false));
+        String customResetMessage = section.getString("customResetMessage");
+        if (!Strings.isNullOrEmpty(customResetMessage)) {
+            mine.setCustomResetMessage(MiniMessage.miniMessage().deserialize(customResetMessage));
+        }
         mine.setMessageBroadcastMode(MessageBroadcastMode.fromConfig(
                 section.contains("messageBroadcastMode")
                         ? section.get("messageBroadcastMode")
@@ -214,7 +239,25 @@ public class MineManager extends AbstractFileObjectManager<Mine> {
         section.set("displayIcon", object.getDisplayIcon().toString());
         section.set("requiredRankLevel", object.getRequiredRankLevel());
         section.set("allowedRankIds", object.getAllowedRankIds().stream().toList());
-        section.set("resetWarningSeconds", object.getWarningSeconds().stream().toList());
+        section.set(
+                "resetWarningSeconds",
+                object.getWarningSeconds().stream().sorted().toList());
+
+        Component customResetMessage = object.getCustomResetMessage();
+        if (customResetMessage == null) {
+            section.set("customResetMessage", null);
+        } else {
+            section.set("customResetMessage", MiniMessage.miniMessage().serialize(customResetMessage));
+        }
+
+        ConfigurationSection warningMessages = section.createSection("resetWarningMessages");
+        for (int second : new TreeSet<>(object.getWarningSeconds())) {
+            Component message = object.getCustomWarningMessage(second);
+            if (message != null) {
+                warningMessages.set(
+                        String.valueOf(second), MiniMessage.miniMessage().serialize(message));
+            }
+        }
 
         List<String> treasures = new ArrayList<>();
         for (Treasure treasure : object.getTreasures()) {

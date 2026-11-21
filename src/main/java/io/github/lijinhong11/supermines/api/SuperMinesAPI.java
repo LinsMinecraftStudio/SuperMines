@@ -11,12 +11,10 @@ import io.github.lijinhong11.supermines.api.regen.RegenPoint;
 import java.util.Collection;
 import java.util.UUID;
 import java.util.function.Function;
-
 import org.bukkit.Location;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.stringtemplate.v4.ST;
 
 /**
  * The main API class for SuperMines plugin.
@@ -120,7 +118,8 @@ public final class SuperMinesAPI {
         SuperMines.getInstance().getRegenPointManager().setRespawnSeconds(point, seconds);
     }
 
-    public static void registerGenerationCondition(@NotNull String key, @NotNull Function<ConfigurationSection, IGenerateCondition> loader) {
+    public static void registerGenerationCondition(
+            @NotNull String key, @NotNull Function<ConfigurationSection, IGenerateCondition> loader) {
         ConditionLoader.register(key, loader);
     }
 

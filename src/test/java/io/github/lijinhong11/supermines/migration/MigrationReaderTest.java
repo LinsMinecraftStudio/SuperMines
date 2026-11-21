@@ -192,6 +192,64 @@ class MigrationReaderTest {
         assertThrows(YAMLException.class, () -> read("!!java.lang.Object {}", MigrationSource.CATAMINES));
     }
 
+    @Test
+    void importsCataMinesCustomResetAndWarningMessages() throws IOException {
+        String yaml = cata().replace(
+                        "    warnSeconds: [600, 60, 10, 10, 0]",
+                        "    warnSeconds: [600, 60, 10, 10, 0]\n"
+                                + "    resetMessage: '&a%mine% has been reset!'\n"
+                                + "    warnMessage: '&c%mine% resets in %seconds%/nsecond line'");
+        var mine = read(yaml, MigrationSource.CATAMINES);
+        assertEquals("&a%displayName% has been reset!", mine.customResetMessage());
+        assertEquals("&c%displayName% resets in %time%\nsecond line", mine.customWarningMessage());
+    }
+
+    @Test
+    void keepsCataMinesGlobalMessagesWhenTheMineUsesDefaults() throws IOException {
+        String yaml = cata().replace(
+                        "    warnSeconds: [600, 60, 10, 10, 0]",
+                        "    warnSeconds: [600, 60, 10, 10, 0]\n    resetMessage: default\n    warnMessage: default");
+        var mine = read(yaml, MigrationSource.CATAMINES);
+        assertNull(mine.customResetMessage());
+        assertNull(mine.customWarningMessage());
+    }
+
+    @Test
+    void importsCustomizedMrlPhrases(@TempDir Path folder) throws IOException {
+        Files.writeString(
+                folder.resolve("phrases.properties"),
+                "mineAutoResetBroadcast=&a%0% reset\n" + "mineWarningBroadcast=&e%0% in %1%\n");
+        var config = MRL.readConfiguration(folder);
+        var mine = MigrationReader.read(new StringReader(mrl()), MigrationSource.MINERESETLITE, config);
+        assertEquals("&a%displayName% reset", mine.customResetMessage());
+        assertEquals("&e%displayName% in %time%", mine.customWarningMessage());
+        assertEquals(Set.of(300, 60), mine.warnings());
+    }
+
+    @Test
+    void readsUtf8MrlPhrases(@TempDir Path folder) throws IOException {
+        Files.writeString(
+                folder.resolve("phrases.properties"),
+                "mineWarningBroadcast=矿区 %0% 将在 %1% 后重置\n",
+                StandardCharsets.UTF_8);
+        var config = MRL.readConfiguration(folder);
+        var mine = MigrationReader.read(new StringReader(mrl()), MigrationSource.MINERESETLITE, config);
+        assertEquals("矿区 %displayName% 将在 %time% 后重置", mine.customWarningMessage());
+    }
+
+    @Test
+    void ignoresUnmodifiedMrlPhrases(@TempDir Path folder) throws IOException {
+        Files.writeString(
+                folder.resolve("phrases.properties"),
+                "mineAutoResetBroadcast=&f[&4MRL&f] &c%0% &dhas been reset automatically!\n"
+                        + "mineWarningBroadcast=&f[&4MRL&f] &c%0% &dwill reset in &5%1% &dminute(s)!\n");
+        var config = MRL.readConfiguration(folder);
+        assertTrue(config.isEmpty());
+        var mine = MigrationReader.read(new StringReader(mrl()), MigrationSource.MINERESETLITE, config);
+        assertNull(mine.customResetMessage());
+        assertNull(mine.customWarningMessage());
+    }
+
     private static AbstractMineMigrator.MineData read(String yaml, MigrationSource source) {
         return MigrationReader.read(new StringReader(yaml), source);
     }

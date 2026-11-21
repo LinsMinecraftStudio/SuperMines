@@ -22,7 +22,7 @@
 - [ ] **时间与剩余比例组合重置（CataMines）**：时间到期或达到剩余比例阈值时触发重置；需明确倒计时处理，避免多个触发条件重复发起重置。
 - [ ] **自定义方块掉落表（CataMines，部分支持）**：支持对同一方块配置多个独立概率的掉落条目、替换或追加原版掉落，以及时运对自定义掉落数量的影响。当前矿区宝藏会从匹配宝藏中按权重选择一个，行为并不等价。
 - [ ] **独立的重置传送设置（CataMines，部分支持）**：普通矿区传送点与重置时目的地分别配置，并能控制重置时是否传送矿区内玩家。当前重置完成后会传送矿区内玩家，优先使用普通传送点，否则使用安全顶部位置。
-- [-] **每矿区独立的通知设置（CataMines / MineResetLite，部分支持）**：每矿区通过 `MessageBroadcastMode` 选择 `ALL`、`IN_WORLD`、`IN_MINE` 或 `SILENT`，分别向全服、同世界、仅矿区内玩家发送或静默；全局 `mine.broadcast-reset-messages` 作为新矿区及旧数据的默认值。尚未支持每矿区自定义消息文案、附近距离范围和 ActionBar 提示。
+- [-] **每矿区独立的通知设置（CataMines / MineResetLite，部分支持）**：每矿区通过 `MessageBroadcastMode` 选择 `ALL`、`IN_WORLD`、`IN_MINE` 或 `SILENT`，分别向全服、同世界、仅矿区内玩家发送或静默；全局 `mine.broadcast-reset-messages` 作为新矿区及旧数据的默认值。每矿区可设置自定义重置消息，并为每个预警秒数设置自定义预警消息（`customResetMessage` / `resetWarningMessages`，指令与 GUI 均可编辑）。尚未支持附近距离范围和 ActionBar 提示。
 
 #### 管理与挖掘规则
 
@@ -40,10 +40,10 @@
 - [ ] 转换工具效率限制。
 - [ ] 转换独立的重置传送位置及开关。
 - [ ] 转换暂停状态，并保留可恢复的重置周期。
-- [-] 转换每矿区的通知范围、文案和静默设置：已转换 MineResetLite 的全局广播范围与矿区静默设置，保存为 SM 独立矿区模式；自定义文案仍待适配。
+- [x] 转换每矿区的通知范围、文案和静默设置：MineResetLite 的全局广播范围与矿区静默设置转换为 SM 独立矿区模式；CataMines 的 `warn.resetMessage` / `warn.warnMessage` 转换为矿区自定义重置/预警消息；MineResetLite `phrases.properties` 中被修改过的 `mineAutoResetBroadcast` / `mineWarningBroadcast` 转换为各矿区的自定义消息。MRL 带玩家名的手动重置文案不导入。
 - [ ] 转换受支持分支的结构方块排除规则。
 
-目前已支持的核心迁移能力包括长方体范围、方块权重与状态、定时重置、预警时间、仅填充空气和传送点；MineResetLite 的分钟换算、空气占比及固定表层方块也已处理。
+目前已支持的核心迁移能力包括长方体范围、方块权重与状态、定时重置、预警时间、自定义重置/预警文案、仅填充空气和传送点；MineResetLite 的分钟换算、空气占比及固定表层方块也已处理。
 
 #### 待进一步核对
 

@@ -154,5 +154,7 @@ public abstract class AbstractMineMigrator {
             String surface,
             Set<Integer> warnings,
             MessageBroadcastMode messageBroadcastMode,
+            String customResetMessage,
+            String customWarningMessage,
             List<String> notes) {}
 }

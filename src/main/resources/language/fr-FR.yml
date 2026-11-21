@@ -58,6 +58,10 @@ command:
       - "<#E5C779>/sm tp/teleport <mine> <#8EA08C>- <#A7BC9C>Se téléporter à la mine"
       - "<#E5C779>/sm setOnlyFillAir <mine> <onlyFillAir> <#8EA08C>- <#A7BC9C>Ne remplir que l'air lors de la réinitialisation"
       - "<#E5C779>/sm setBroadcastResetMessages <mine> <ALL|IN_WORLD|IN_MINE|SILENT> <#8EA08C>- <#A7BC9C>Choisir le mode des messages de la mine"
+      - "<#E5C779>/sm setCustomResetMessage <mine> <message> <#8EA08C>- <#A7BC9C>Définir le message de reset personnalisé"
+      - "<#E5C779>/sm clearCustomResetMessage <mine> <#8EA08C>- <#A7BC9C>Effacer le message de reset personnalisé"
+      - "<#E5C779>/sm setCustomWarningMessage <mine> <restSeconds> <message> <#8EA08C>- <#A7BC9C>Définir le message d'avertissement personnalisé"
+      - "<#E5C779>/sm clearCustomWarningMessage <mine> <restSeconds> <#8EA08C>- <#A7BC9C>Effacer le message d'avertissement personnalisé"
       - "<#E5C779>/sm reset <mine> <#8EA08C>- <#A7BC9C>Réinitialiser une mine"
       - "<#E5C779>/sm pos1 [position] <#8EA08C>- <#A7BC9C>Définir la position 1 d'une zone"
       - "<#E5C779>/sm pos2 [position] <#8EA08C>- <#A7BC9C>Définir la position 2 d'une zone"
@@ -139,6 +143,13 @@ command:
     time-too-long: "&cL'avertissement ne doit pas dépasser le délai de réinitialisation !"
     started: "&aLa tâche d'avertissement va démarrer !"
     stopped: "&aLa tâche d'avertissement a été arrêtée !"
+  custom-reset-message:
+    set: "&aLe message de reset personnalisé de &b%mine% &aa été défini."
+    cleared: "&aLe message de reset personnalisé de &b%mine% &aa été effacé."
+  custom-warning-message:
+    set: "&aLe message d'avertissement personnalisé pour &b%seconds% &aavant le reset de &b%mine% &aa été défini."
+    cleared: "&aLe message d'avertissement personnalisé pour &b%seconds% &aavant le reset de &b%mine% &aa été effacé."
+    not-exists: "&cLa mine &b%mine% &cn'a pas d'avertissement à &b%seconds%&c."
   block-generate:
     success: "&aLe bloc &d%block% &asera généré dans &b%mine% &aavec un poids de &b%weight%"
     removed: "&aLa génération du bloc a été retirée de &b%mine% &aavec succès !"
@@ -323,9 +334,17 @@ gui:
       prompt: "&eSaisissez le nouveau délai dans le chat : &b(saisissez &6##CANCEL &bpour annuler)"
       name: "&bDéfinir le délai de réinitialisation"
       lore:
-        - "&7Cliquez pour définir le délai de réinitialisation"
+        - "&7Clic gauche pour définir le délai de réinitialisation"
         - "&7Unité : seconde(s)"
         - "&7Actuel : &b%seconds%"
+        - "&7Clic droit pour définir le message de reset personnalisé"
+        - "&7Message personnalisé : &b%custom_message%"
+      custom_message_prompt: "&eSaisissez le message de reset personnalisé, %displayName% est disponible : &b(laissez vide pour le texte par défaut)"
+      custom_message_title: "&eMessage de reset personnalisé"
+      custom_message_label: "&7Saisissez le message envoyé lors du reset de la mine"
+      custom_message_set: "&aLe message de reset personnalisé a été défini."
+      custom_message_cleared: "&aLe message de reset personnalisé a été effacé."
+      no_custom_message: "Non défini"
     set_required_lvl:
       prompt: "&eSaisissez le niveau de rang requis : &b(saisissez &6##CANCEL &bpour annuler)"
       name: "&bDéfinir le niveau de rang requis"
@@ -345,6 +364,30 @@ gui:
         - "&7IN_MINE : joueurs dans la mine"
         - "&7SILENT : aucun message de reset ou d'avertissement"
         - "&7Mode actuel : &b%mode%"
+    reset_warnings:
+      name: "&eAvertissements de reset"
+      lore:
+        - "&7Cliquez pour gérer les avertissements et leurs messages personnalisés"
+        - "&7Clic gauche sur un avertissement pour définir son message"
+        - "&7Clic droit sur un avertissement pour le supprimer"
+        - "&7Maj + clic droit pour effacer le message personnalisé"
+        - "&7Actuel : &b%amount%"
+      title: "&e&lAvertissements de reset"
+      add_prompt: "&eSaisissez les secondes avant le reset, le message personnalisé peut suivre : &b(le message peut rester vide)"
+      time-too-long: "&cL'avertissement doit être d'au moins 1 seconde et inférieur au délai de reset."
+      each:
+        name: "&eAvertissement : &b%seconds%s avant le reset"
+        lore:
+          - "&7Message personnalisé : &b%custom_message%"
+          - "&7Clic gauche pour définir le message personnalisé"
+          - "&7Clic droit pour supprimer cet avertissement"
+          - "&7Maj + clic droit pour effacer le message personnalisé"
+      custom_message_prompt: "&eSaisissez le message d'avertissement pour &b%seconds%s &eavant le reset, %time% est disponible : &b(laissez vide pour le texte par défaut)"
+      custom_message_title: "&eMessage d'avertissement personnalisé"
+      custom_message_label: "&7Saisissez le message envoyé avant le reset de la mine"
+      custom_message_set: "&aLe message d'avertissement personnalisé a été défini."
+      custom_message_cleared: "&aLe message d'avertissement personnalisé a été effacé."
+      no_custom_message: "Non défini"
     auto_pickup:
       name: "&eRamassage automatique"
       lore:

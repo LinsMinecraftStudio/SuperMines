@@ -29,6 +29,7 @@ import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 import java.util.stream.Collectors;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -117,29 +118,28 @@ public final class GuiManager {
                     return false;
                 }));
 
-        // Regenerate Seconds
-        gui.putItem(
-                slot(3, 6),
-                ButtonItem.clickable(
-                        Constants.Items.SET_REGEN_SECONDS.apply(p, mine.getRegenerateSeconds()), (g, e) -> {
-                            if (!checkPermission(p, Constants.Permission.SET_RESET_TIME)) return false;
-                            p.closeInventory();
-                            SuperMines.getInstance()
-                                    .getLanguageManager()
-                                    .sendMessage(p, "gui.mine-management.set_regen_seconds.prompt");
-                            handleIntegerInput(
-                                    p,
-                                    result -> {
-                                        mine.setRegenerateSeconds(result);
-                                        SuperMines.getInstance()
-                                                .getMineManager()
-                                                .saveMine(mine);
-                                        SuperMines.getInstance().getTaskMaker().restartMineResetTask(mine);
-                                        reopen.run();
-                                    },
-                                    reopen);
-                            return false;
-                        }));
+        // Regenerate Seconds + Custom Reset Message
+        gui.putItem(slot(3, 6), ButtonItem.clickable(Constants.Items.SET_REGEN_SECONDS.apply(p, mine), (g, e) -> {
+            if (!checkPermission(p, Constants.Permission.SET_RESET_TIME)) return false;
+            if (e.getClick().isRightClick()) {
+                openCustomResetMessageInput(p, mine);
+                return false;
+            }
+            p.closeInventory();
+            SuperMines.getInstance()
+                    .getLanguageManager()
+                    .sendMessage(p, "gui.mine-management.set_regen_seconds.prompt");
+            handleIntegerInput(
+                    p,
+                    result -> {
+                        mine.setRegenerateSeconds(result);
+                        SuperMines.getInstance().getMineManager().saveMine(mine);
+                        SuperMines.getInstance().getTaskMaker().restartMineResetTask(mine);
+                        reopen.run();
+                    },
+                    reopen);
+            return false;
+        }));
 
         // Only Fill Air
         gui.putItem(
@@ -218,7 +218,143 @@ public final class GuiManager {
                             return false;
                         }));
 
+        // Reset Warnings + Custom Warning Messages
+        gui.putItem(slot(5, 6), ButtonItem.clickable(Constants.Items.RESET_WARNINGS.apply(p, mine), (g, e) -> {
+            if (!checkPermission(p, Constants.Permission.RESET_WARNINGS)) return false;
+            openMineResetWarnings(p, mine);
+            return false;
+        }));
+
         gui.open(p);
+    }
+
+    private static void openCustomResetMessageInput(Player p, Mine mine) {
+        p.closeInventory();
+        SuperMines.getInstance()
+                .getLanguageManager()
+                .sendMessage(p, "gui.mine-management.set_regen_seconds.custom_message_prompt");
+        TextInputDialog.create(
+                        SuperMines.getInstance()
+                                .getLanguageManager()
+                                .getMsgComponent(p, "gui.mine-management.set_regen_seconds.custom_message_title"),
+                        SuperMines.getInstance()
+                                .getLanguageManager()
+                                .getMsgComponent(p, "gui.mine-management.set_regen_seconds.custom_message_label"),
+                        result -> {
+                            // An empty input means the mine keeps SuperMines' built-in reset message.
+                            boolean cleared = result.isBlank();
+                            mine.setCustomResetMessage(cleared ? null : ComponentUtils.deserialize(result));
+                            SuperMines.getInstance().getMineManager().saveMine(mine);
+                            sendMessage(
+                                    p,
+                                    cleared
+                                            ? "gui.mine-management.set_regen_seconds.custom_message_cleared"
+                                            : "gui.mine-management.set_regen_seconds.custom_message_set");
+                            openMineManagementGui(p, mine);
+                        },
+                        () -> openMineManagementGui(p, mine))
+                .show(p);
+    }
+
+    private static void openMineResetWarnings(Player p, Mine mine) {
+        PaginatedChestGUI gui =
+                buildPagedGUI(p, "gui.mine-management.reset_warnings.title", () -> openMineManagementGui(p, mine));
+
+        gui.addPageItem(ButtonItem.clickable(Constants.Items.ADD.apply(p), (g, e) -> {
+            if (!checkPermission(p, Constants.Permission.RESET_WARNINGS)) return false;
+            p.closeInventory();
+            sendMessage(p, "gui.mine-management.reset_warnings.add_prompt");
+            handleIntegerInput(
+                    p,
+                    result -> {
+                        if (result < 1 || result >= mine.getRegenerateSeconds()) {
+                            sendMessage(p, "gui.mine-management.reset_warnings.time-too-long");
+                            openMineResetWarnings(p, mine);
+                            return;
+                        }
+                        mine.addWarningSecond(result);
+                        SuperMines.getInstance().getMineManager().saveMine(mine);
+                        SuperMines.getInstance().getTaskMaker().startMineWarningTask(mine, result);
+                        // The warning second is created first, so cancelling the message input keeps it.
+                        openWarningMessageInput(p, mine, result);
+                    },
+                    () -> openMineResetWarnings(p, mine));
+            return false;
+        }));
+
+        for (int second : new TreeSet<>(mine.getWarningSeconds())) {
+            Component customMessage = mine.getCustomWarningMessage(second);
+            String customMessageText = customMessage == null
+                    ? SuperMines.getInstance()
+                            .getLanguageManager()
+                            .getMsg(p, "gui.mine-management.reset_warnings.no_custom_message")
+                    : PlainTextComponentSerializer.plainText().serialize(customMessage);
+            ItemStack item = SuperMines.getInstance()
+                    .getLanguageManager()
+                    .getMessagedItem(
+                            Material.CLOCK,
+                            "gui.mine-management.reset_warnings.each",
+                            p,
+                            MessageReplacement.replace("%seconds%", String.valueOf(second)),
+                            MessageReplacement.replace("%custom_message%", customMessageText));
+
+            gui.addPageItem(ButtonItem.clickable(item, (g, e) -> {
+                if (!checkPermission(p, Constants.Permission.RESET_WARNINGS)) return false;
+                if (e.getClick().isRightClick()) {
+                    if (e.getClick().isShiftClick()) {
+                        mine.setCustomWarningMessage(second, null);
+                        SuperMines.getInstance().getMineManager().saveMine(mine);
+                        sendMessage(p, "gui.mine-management.reset_warnings.custom_message_cleared");
+                    } else {
+                        mine.removeWarningSecond(second);
+                        SuperMines.getInstance().getMineManager().saveMine(mine);
+                        SuperMines.getInstance().getTaskMaker().cancelMineWarningTask(mine, second);
+                    }
+                    openMineResetWarnings(p, mine);
+                    return false;
+                }
+
+                openWarningMessageInput(p, mine, second);
+                return false;
+            }));
+        }
+
+        gui.open(p);
+    }
+
+    private static void openWarningMessageInput(Player p, Mine mine, int second) {
+        p.closeInventory();
+        SuperMines.getInstance()
+                .getLanguageManager()
+                .sendMessage(
+                        p,
+                        "gui.mine-management.reset_warnings.custom_message_prompt",
+                        MessageReplacement.replace("%seconds%", String.valueOf(second)));
+        TextInputDialog.create(
+                        SuperMines.getInstance()
+                                .getLanguageManager()
+                                .getMsgComponent(p, "gui.mine-management.reset_warnings.custom_message_title"),
+                        SuperMines.getInstance()
+                                .getLanguageManager()
+                                .getMsgComponent(p, "gui.mine-management.reset_warnings.custom_message_label"),
+                        result -> {
+                            // An empty input keeps the warning without a custom message.
+                            boolean cleared = result.isBlank();
+                            mine.setCustomWarningMessage(second, cleared ? null : ComponentUtils.deserialize(result));
+                            SuperMines.getInstance().getMineManager().saveMine(mine);
+                            sendMessage(
+                                    p,
+                                    cleared
+                                            ? "gui.mine-management.reset_warnings.custom_message_cleared"
+                                            : "gui.mine-management.reset_warnings.custom_message_set");
+                            openMineResetWarnings(p, mine);
+                        },
+                        () -> openMineResetWarnings(p, mine))
+                .show(p);
+    }
+
+    private static void sendMessage(Player p, String key, MessageReplacement... replacements) {
+        SuperMines.getInstance().getLanguageManager().sendMessage(p, key, replacements);
     }
 
     private static void openMineTreasures(Player p, Mine mine) {

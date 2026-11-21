@@ -19,7 +19,6 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
-
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -233,7 +232,9 @@ class MineResetTask extends AbstractTask {
                                         if (mine.getMessageBroadcastMode()
                                                 .shouldSend(mine.getWorld().equals(player.getWorld()), inside)) {
                                             if (mine.getCustomResetMessage() != null) {
-                                                Component parsed = mine.getCustomResetMessage().replaceText(b -> b.matchLiteral("%displayName%").replacement(mine.getDisplayName()));
+                                                Component parsed = mine.getCustomResetMessage()
+                                                        .replaceText(b -> b.matchLiteral("%displayName%")
+                                                                .replacement(mine.getDisplayName()));
                                                 player.sendMessage(parsed);
                                             } else {
                                                 SuperMines.getInstance()
