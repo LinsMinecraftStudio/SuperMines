@@ -2,9 +2,8 @@ package io.github.lijinhong11.supermines.integrates.mre;
 
 import io.github.lijinhong11.mittelrandomevents.api.MittelRandomEventsAPI;
 import io.github.lijinhong11.supermines.SuperMines;
-import java.util.List;
-
 import io.github.lijinhong11.supermines.integrates.mre.action.*;
+import java.util.List;
 import org.bukkit.Bukkit;
 
 /**

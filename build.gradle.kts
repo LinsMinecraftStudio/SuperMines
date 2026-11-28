@@ -107,8 +107,7 @@ nexusMCPublisher {
     versionTag.set(VersionTag.RELEASE)
     versionTitle = project.property("version") as String
     changelog.set(file("changelog.txt").readLines(StandardCharsets.UTF_8).joinToString("\n"))
-    mcVersions.set(listOf("26.1", "26.1.1", "26.1.2", "26.2"))
-    token = System.getenv("NEXUSMC_API_TOKEN")
+    mcVersions.set(listOf("26.1", "26.1.1", "26.1.2", "26.2", "26.3"))
 }
 
 mavenPublishing {
@@ -121,7 +120,7 @@ mavenPublishing {
     pom {
         name.set(project.name)
         description.set("Might be your best choice in mine plugins")
-        url.set("https://github.com/LinsMinecraftStudio/MittelLib")
+        url.set("https://github.com/LinsMinecraftStudio/SuperMines")
 
         licenses {
             license {
@@ -139,9 +138,9 @@ mavenPublishing {
         }
 
         scm {
-            connection.set("scm:git:git://github.com/LinsMinecraftStudio/MittelLib.git")
+            connection.set("scm:git:git://github.com/LinsMinecraftStudio/SuperMines.git")
             developerConnection.set("scm:git:ssh://github.com:LinsMinecraftStudio/SuperMines.git")
-            url.set("https://github.com/LinsMinecraftStudio/MittelLib")
+            url.set("https://github.com/LinsMinecraftStudio/SuperMines")
         }
     }
 

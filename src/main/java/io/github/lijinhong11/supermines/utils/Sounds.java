@@ -28,8 +28,4 @@ public class Sounds {
 
         return REGISTRY.get(key);
     }
-
-    public static @Nullable Key getSoundKey(@NotNull Sound sound) {
-        return REGISTRY.getKey(sound);
-    }
 }
