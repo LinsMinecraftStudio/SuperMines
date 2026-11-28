@@ -15,6 +15,7 @@ import io.github.lijinhong11.mittellib.math.BlockPos;
 import io.github.lijinhong11.mittellib.math.CuboidArea;
 import io.github.lijinhong11.mittellib.math.SphereArea;
 import io.github.lijinhong11.mittellib.message.MessageReplacement;
+import io.github.lijinhong11.mittellib.message.SyncLanguageManager;
 import io.github.lijinhong11.mittellib.utils.components.ComponentUtils;
 import io.github.lijinhong11.supermines.SuperMines;
 import io.github.lijinhong11.supermines.api.data.Rank;
@@ -229,31 +230,12 @@ public final class GuiManager {
     }
 
     private static void openCustomResetMessageInput(Player p, Mine mine) {
-        p.closeInventory();
-        SuperMines.getInstance()
-                .getLanguageManager()
-                .sendMessage(p, "gui.mine-management.set_regen_seconds.custom_message_prompt");
-        TextInputDialog.create(
-                        SuperMines.getInstance()
-                                .getLanguageManager()
-                                .getMsgComponent(p, "gui.mine-management.set_regen_seconds.custom_message_title"),
-                        SuperMines.getInstance()
-                                .getLanguageManager()
-                                .getMsgComponent(p, "gui.mine-management.set_regen_seconds.custom_message_label"),
-                        result -> {
-                            // An empty input means the mine keeps SuperMines' built-in reset message.
-                            boolean cleared = result.isBlank();
-                            mine.setCustomResetMessage(cleared ? null : ComponentUtils.deserialize(result));
-                            SuperMines.getInstance().getMineManager().saveMine(mine);
-                            sendMessage(
-                                    p,
-                                    cleared
-                                            ? "gui.mine-management.set_regen_seconds.custom_message_cleared"
-                                            : "gui.mine-management.set_regen_seconds.custom_message_set");
-                            openMineManagementGui(p, mine);
-                        },
-                        () -> openMineManagementGui(p, mine))
-                .show(p);
+        openCustomMessageInput(
+                p,
+                mine,
+                "gui.mine-management.set_regen_seconds",
+                mine::setCustomResetMessage,
+                () -> openMineManagementGui(p, mine));
     }
 
     private static void openMineResetWarnings(Player p, Mine mine) {
@@ -323,33 +305,40 @@ public final class GuiManager {
     }
 
     private static void openWarningMessageInput(Player p, Mine mine, int second) {
+        openCustomMessageInput(
+                p,
+                mine,
+                "gui.mine-management.reset_warnings",
+                message -> mine.setCustomWarningMessage(second, message),
+                () -> openMineResetWarnings(p, mine),
+                MessageReplacement.replace("%seconds%", String.valueOf(second)));
+    }
+
+    /**
+     * Asks for a custom message below {@code path} and applies it; an empty input clears it.
+     * Submitting or cancelling both return to {@code reopen}.
+     */
+    private static void openCustomMessageInput(
+            Player p,
+            Mine mine,
+            String path,
+            Consumer<Component> setter,
+            Runnable reopen,
+            MessageReplacement... promptReplacements) {
+        SyncLanguageManager lang = SuperMines.getInstance().getLanguageManager();
         p.closeInventory();
-        SuperMines.getInstance()
-                .getLanguageManager()
-                .sendMessage(
-                        p,
-                        "gui.mine-management.reset_warnings.custom_message_prompt",
-                        MessageReplacement.replace("%seconds%", String.valueOf(second)));
+        lang.sendMessage(p, path + ".custom_message_prompt", promptReplacements);
         TextInputDialog.create(
-                        SuperMines.getInstance()
-                                .getLanguageManager()
-                                .getMsgComponent(p, "gui.mine-management.reset_warnings.custom_message_title"),
-                        SuperMines.getInstance()
-                                .getLanguageManager()
-                                .getMsgComponent(p, "gui.mine-management.reset_warnings.custom_message_label"),
+                        lang.getMsgComponent(p, path + ".custom_message_title"),
+                        lang.getMsgComponent(p, path + ".custom_message_label"),
                         result -> {
-                            // An empty input keeps the warning without a custom message.
                             boolean cleared = result.isBlank();
-                            mine.setCustomWarningMessage(second, cleared ? null : ComponentUtils.deserialize(result));
+                            setter.accept(cleared ? null : ComponentUtils.deserialize(result));
                             SuperMines.getInstance().getMineManager().saveMine(mine);
-                            sendMessage(
-                                    p,
-                                    cleared
-                                            ? "gui.mine-management.reset_warnings.custom_message_cleared"
-                                            : "gui.mine-management.reset_warnings.custom_message_set");
-                            openMineResetWarnings(p, mine);
+                            lang.sendMessage(p, path + (cleared ? ".custom_message_cleared" : ".custom_message_set"));
+                            reopen.run();
                         },
-                        () -> openMineResetWarnings(p, mine))
+                        reopen)
                 .show(p);
     }
 

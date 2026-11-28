@@ -644,3 +644,23 @@ gui:
       name: "&6Teleport To Point"
       lore:
         - "&7Click to teleport to the point"
+mre:
+  action:
+    supermines_reset_mines:
+      name: "&bReset Mines"
+      description: "&7Resets a configured mine, or every mine in the selected worlds."
+    supermines_respawn_regen_points:
+      name: "&bRespawn Regen Points"
+      description: "&7Immediately respawns a configured regen point, or every point in the selected worlds."
+    supermines_give_treasure:
+      name: "&bGive Treasure"
+      description: "&7Gives a configured treasure to every selected player."
+    supermines_change_treasure_weight:
+      name: "&bChange Treasure Weight"
+      description: "&7Changes a treasure's drop weight until the event restores it."
+    supermines_restore_treasure_weight:
+      name: "&bRestore Treasure Weight"
+      description: "&7Restores weights changed earlier during the same event."
+    supermines_teleport_to_mine:
+      name: "&bTeleport To Mine"
+      description: "&7Teleports every selected player to a configured mine."

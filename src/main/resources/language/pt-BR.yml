@@ -644,3 +644,23 @@ gui:
       name: "&6Teleportar para o Ponto"
       lore:
         - "&7Clique para teleportar para o ponto"
+mre:
+  action:
+    supermines_reset_mines:
+      name: "&bRedefinir Minas"
+      description: "&7Redefine uma mina configurada, ou todas as minas dos mundos selecionados."
+    supermines_respawn_regen_points:
+      name: "&bRegenerar Pontos"
+      description: "&7Regenera imediatamente um ponto configurado, ou todos os pontos dos mundos selecionados."
+    supermines_give_treasure:
+      name: "&bDar Tesouro"
+      description: "&7Entrega um tesouro configurado a cada jogador selecionado."
+    supermines_change_treasure_weight:
+      name: "&bAlterar Peso do Tesouro"
+      description: "&7Altera o peso de drop de um tesouro até o evento restaurá-lo."
+    supermines_restore_treasure_weight:
+      name: "&bRestaurar Peso do Tesouro"
+      description: "&7Restaura pesos alterados anteriormente no mesmo evento."
+    supermines_teleport_to_mine:
+      name: "&bTeleportar para a Mina"
+      description: "&7Teleporta cada jogador selecionado para uma mina configurada."

@@ -18,6 +18,7 @@ softdepend:
   - MiniPlaceholders
   - mcMMO
   - AuraSkills
+  - MittelRandomEvents
 permissions:
   supermines.migrate:
     description: Import mines from CataMines or MineResetLite data files

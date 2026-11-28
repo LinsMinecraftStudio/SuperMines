@@ -645,3 +645,23 @@ gui:
       name: "&6傳送到礦點"
       lore:
         - "&7點擊傳送到此礦點"
+mre:
+  action:
+    supermines_reset_mines:
+      name: "&b重置礦區"
+      description: "&7重置指定礦區，留空則重置所選世界中的全部礦區。"
+    supermines_respawn_regen_points:
+      name: "&b立即復生再生礦點"
+      description: "&7立即復生指定再生礦點，留空則復生所選世界中的全部礦點。"
+    supermines_give_treasure:
+      name: "&b發放寶藏"
+      description: "&7向每名被選中的玩家發放指定寶藏。"
+    supermines_change_treasure_weight:
+      name: "&b修改寶藏權重"
+      description: "&7臨時修改寶藏的掉落權重，直到事件將其還原。"
+    supermines_restore_treasure_weight:
+      name: "&b還原寶藏權重"
+      description: "&7還原同一事件中先前修改過的寶藏權重。"
+    supermines_teleport_to_mine:
+      name: "&b傳送至礦區"
+      description: "&7將所有被選中的玩家傳送至指定礦區。"

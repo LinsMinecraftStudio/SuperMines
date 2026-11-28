@@ -71,7 +71,7 @@ dependencies {
     }
     compileOnly(files("libs/AuraSkills-2.4.0.jar"))
 
-    compileOnly("io.github.lijinhong11:MittelRandomEvents:1.0.1")
+    compileOnly("io.github.lijinhong11:MittelRandomEvents:1.0.3")
 
     testImplementation("org.junit.jupiter:junit-jupiter:6.1.2")
     testImplementation("org.yaml:snakeyaml:2.5")

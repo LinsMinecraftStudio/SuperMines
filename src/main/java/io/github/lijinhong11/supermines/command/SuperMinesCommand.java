@@ -1611,82 +1611,54 @@ public final class SuperMinesCommand {
     }
 
     private static int setCustomResetMessage(CommandContext<CommandSourceStack> c) {
-        Mine m = mine(c);
-        if (m == null) return missingMine(c);
-        m.setCustomResetMessage(ComponentUtils.deserialize(StringArgumentType.getString(c, "message")));
-        SuperMines.getInstance().getMineManager().saveMine(m);
-        SuperMines.getInstance()
-                .getLanguageManager()
-                .sendMessage(
-                        sender(c),
-                        "command.custom-reset-message.set",
-                        MessageReplacement.replace("%mine%", m.getRawDisplayName()));
-        return Command.SINGLE_SUCCESS;
+        return updateCustomMessage(c, 0, "command.custom-reset-message", false);
     }
 
     private static int clearCustomResetMessage(CommandContext<CommandSourceStack> c) {
-        Mine m = mine(c);
-        if (m == null) return missingMine(c);
-        m.setCustomResetMessage(null);
-        SuperMines.getInstance().getMineManager().saveMine(m);
-        SuperMines.getInstance()
-                .getLanguageManager()
-                .sendMessage(
-                        sender(c),
-                        "command.custom-reset-message.cleared",
-                        MessageReplacement.replace("%mine%", m.getRawDisplayName()));
-        return Command.SINGLE_SUCCESS;
+        return updateCustomMessage(c, 0, "command.custom-reset-message", true);
     }
 
     private static int setCustomWarningMessage(CommandContext<CommandSourceStack> c) {
-        Mine m = mine(c);
-        if (m == null) return missingMine(c);
-        int seconds = IntegerArgumentType.getInteger(c, "restSeconds");
-        if (!m.getWarningSeconds().contains(seconds)) {
-            SuperMines.getInstance()
-                    .getLanguageManager()
-                    .sendMessage(
-                            sender(c),
-                            "command.custom-warning-message.not-exists",
-                            MessageReplacement.replace("%mine%", m.getRawDisplayName()),
-                            MessageReplacement.replace("%seconds%", StringUtils.formatCountdown(seconds)));
-            return Command.SINGLE_SUCCESS;
-        }
-        m.setCustomWarningMessage(seconds, ComponentUtils.deserialize(StringArgumentType.getString(c, "message")));
-        SuperMines.getInstance().getMineManager().saveMine(m);
-        SuperMines.getInstance()
-                .getLanguageManager()
-                .sendMessage(
-                        sender(c),
-                        "command.custom-warning-message.set",
-                        MessageReplacement.replace("%mine%", m.getRawDisplayName()),
-                        MessageReplacement.replace("%seconds%", StringUtils.formatCountdown(seconds)));
-        return Command.SINGLE_SUCCESS;
+        return updateCustomMessage(
+                c, IntegerArgumentType.getInteger(c, "restSeconds"), "command.custom-warning-message", false);
     }
 
     private static int clearCustomWarningMessage(CommandContext<CommandSourceStack> c) {
+        return updateCustomMessage(
+                c, IntegerArgumentType.getInteger(c, "restSeconds"), "command.custom-warning-message", true);
+    }
+
+    /**
+     * Sets or clears a custom message. {@code warningSecond} is 0 for the mine's reset message,
+     * otherwise the warning second the message belongs to.
+     */
+    private static int updateCustomMessage(
+            CommandContext<CommandSourceStack> c, int warningSecond, String path, boolean clear) {
         Mine m = mine(c);
         if (m == null) return missingMine(c);
-        int seconds = IntegerArgumentType.getInteger(c, "restSeconds");
-        if (!m.getWarningSeconds().contains(seconds)) {
+        if (warningSecond > 0 && !m.getWarningSeconds().contains(warningSecond)) {
+            return replyCustomMessage(c, "command.custom-warning-message.not-exists", m, warningSecond);
+        }
+        Component message = clear ? null : ComponentUtils.deserialize(StringArgumentType.getString(c, "message"));
+        if (warningSecond == 0) m.setCustomResetMessage(message);
+        else m.setCustomWarningMessage(warningSecond, message);
+        SuperMines.getInstance().getMineManager().saveMine(m);
+        return replyCustomMessage(c, path + (clear ? ".cleared" : ".set"), m, warningSecond);
+    }
+
+    private static int replyCustomMessage(CommandContext<CommandSourceStack> c, String key, Mine m, int warningSecond) {
+        MessageReplacement mine = MessageReplacement.replace("%mine%", m.getRawDisplayName());
+        if (warningSecond == 0) {
+            SuperMines.getInstance().getLanguageManager().sendMessage(sender(c), key, mine);
+        } else {
             SuperMines.getInstance()
                     .getLanguageManager()
                     .sendMessage(
                             sender(c),
-                            "command.custom-warning-message.not-exists",
-                            MessageReplacement.replace("%mine%", m.getRawDisplayName()),
-                            MessageReplacement.replace("%seconds%", StringUtils.formatCountdown(seconds)));
-            return Command.SINGLE_SUCCESS;
+                            key,
+                            mine,
+                            MessageReplacement.replace("%seconds%", StringUtils.formatCountdown(warningSecond)));
         }
-        m.setCustomWarningMessage(seconds, null);
-        SuperMines.getInstance().getMineManager().saveMine(m);
-        SuperMines.getInstance()
-                .getLanguageManager()
-                .sendMessage(
-                        sender(c),
-                        "command.custom-warning-message.cleared",
-                        MessageReplacement.replace("%mine%", m.getRawDisplayName()),
-                        MessageReplacement.replace("%seconds%", StringUtils.formatCountdown(seconds)));
         return Command.SINGLE_SUCCESS;
     }
 

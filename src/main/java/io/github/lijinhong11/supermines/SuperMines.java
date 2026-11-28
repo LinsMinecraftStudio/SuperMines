@@ -11,6 +11,7 @@ import io.github.lijinhong11.mittellib.message.SyncLanguageManager;
 import io.github.lijinhong11.mittellib.utils.ConfigFileUtils;
 import io.github.lijinhong11.mittellib.utils.updates.SmartUpdateChecker;
 import io.github.lijinhong11.supermines.command.SuperMinesCommand;
+import io.github.lijinhong11.supermines.integrates.mre.MreIntegration;
 import io.github.lijinhong11.supermines.integrates.placeholders.SuperMinesPlaceholders;
 import io.github.lijinhong11.supermines.listeners.BlockListener;
 import io.github.lijinhong11.supermines.listeners.PlayerListener;
@@ -72,6 +73,7 @@ public class SuperMines extends JavaPlugin {
         setupDatabase();
         setupListeners();
         setupPlaceholders();
+        setupIntegrations();
 
         taskMaker.startup();
         regenPointManager.startup();
@@ -96,6 +98,10 @@ public class SuperMines extends JavaPlugin {
     @Override
     public void onDisable() {
         fastStats.shutdown();
+
+        if (MreIntegration.isAvailable()) {
+            MreIntegration.unregister();
+        }
 
         if (worldEditListener != null) {
             worldEditListener.close();
@@ -153,6 +159,12 @@ public class SuperMines extends JavaPlugin {
 
     private void setupPlaceholders() {
         new SuperMinesPlaceholders().register();
+    }
+
+    private void setupIntegrations() {
+        if (MreIntegration.isAvailable()) {
+            MreIntegration.register();
+        }
     }
 
     public MineManager getMineManager() {
