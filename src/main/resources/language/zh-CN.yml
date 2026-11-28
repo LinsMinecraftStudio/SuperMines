@@ -649,7 +649,7 @@ mre:
   action:
     supermines_reset_mines:
       name: "&b重置矿区"
-      description: "&7重置指定矿区，留空则重置所选世界中的全部矿区。"
+      description: "&7重置指定矿区；未指定时重置「选择矿区」所选矿区，否则重置所选世界中的全部矿区。"
     supermines_respawn_regen_points:
       name: "&b立即复生再生矿点"
       description: "&7立即复生指定再生矿点，留空则复生所选世界中的全部矿点。"
@@ -664,4 +664,17 @@ mre:
       description: "&7还原同一事件中先前修改过的宝藏权重。"
     supermines_teleport_to_mine:
       name: "&b传送至矿区"
-      description: "&7将所有被选中的玩家传送至指定矿区。"
+      description: "&7将所有被选中的玩家传送至指定矿区，未指定时传送至随机选中的矿区。"
+    supermines_select_mines:
+      name: "&b选择矿区"
+      description: "&7为后续动作选择矿区，可按已开采百分比筛选。"
+  condition:
+    supermines_mine_mined_percent:
+      name: "&b矿区开采百分比"
+      description: "&7要求指定矿区的已开采百分比处于范围内。"
+    supermines_mine_reset_countdown:
+      name: "&b矿区重置倒计时"
+      description: "&7要求矿区的下次重置时间处于指定秒数范围内。"
+    supermines_regen_point_pending:
+      name: "&b再生矿点等待中"
+      description: "&7要求指定再生矿点正处于等待复生状态。"

@@ -1,1 +1,1 @@
-1. 修复与WorldEdit & FAWE的交互问题
+1. 新增MRE扩展

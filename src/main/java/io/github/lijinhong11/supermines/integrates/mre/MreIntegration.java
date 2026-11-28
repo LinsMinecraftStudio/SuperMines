@@ -3,6 +3,8 @@ package io.github.lijinhong11.supermines.integrates.mre;
 import io.github.lijinhong11.mittelrandomevents.api.MittelRandomEventsAPI;
 import io.github.lijinhong11.supermines.SuperMines;
 import java.util.List;
+
+import io.github.lijinhong11.supermines.integrates.mre.action.*;
 import org.bukkit.Bukkit;
 
 /**
@@ -23,6 +25,7 @@ public final class MreIntegration {
             return;
         }
 
+        MittelRandomEventsAPI.registerActionType(new SelectMinesAction());
         MittelRandomEventsAPI.registerActionType(new MineResetAction());
         MittelRandomEventsAPI.registerActionType(new RegenPointRespawnAction());
         MittelRandomEventsAPI.registerActionType(new GiveTreasureAction());
@@ -49,6 +52,7 @@ public final class MreIntegration {
 
     private static List<String> actionIds() {
         return List.of(
+                SelectMinesAction.ID,
                 MineResetAction.ID,
                 RegenPointRespawnAction.ID,
                 GiveTreasureAction.ID,

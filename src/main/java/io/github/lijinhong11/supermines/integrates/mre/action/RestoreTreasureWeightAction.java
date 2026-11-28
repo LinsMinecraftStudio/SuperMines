@@ -1,4 +1,4 @@
-package io.github.lijinhong11.supermines.integrates.mre;
+package io.github.lijinhong11.supermines.integrates.mre.action;
 
 import io.github.lijinhong11.mittelrandomevents.api.action.ActionResult;
 import io.github.lijinhong11.mittelrandomevents.api.action.ActionType;
@@ -9,6 +9,7 @@ import io.github.lijinhong11.supermines.api.mine.Treasure;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.command.CommandSender;

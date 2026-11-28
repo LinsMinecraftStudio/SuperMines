@@ -1,4 +1,4 @@
-package io.github.lijinhong11.supermines.integrates.mre;
+package io.github.lijinhong11.supermines.integrates.mre.action;
 
 import io.github.lijinhong11.mittelrandomevents.api.action.ActionResult;
 import io.github.lijinhong11.mittelrandomevents.api.action.ActionType;
@@ -11,6 +11,7 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -29,8 +30,9 @@ import org.jetbrains.annotations.Nullable;
  *   mine: example_mine # optional, omit to reset every mine in the selected worlds
  * }</pre>
  *
- * <p>Without a {@code mine} parameter the action resets every mine located in the worlds selected
- * by the current event context, so it combines with the built-in {@code select_worlds} action.
+ * <p>Without a {@code mine} parameter the action resets the mines selected by {@code
+ * supermines_select_mines}, or every mine located in the worlds selected by the current event
+ * context, so it combines with the built-in {@code select_worlds} action.
  */
 public final class MineResetAction implements ActionType {
     public static final String ID = "supermines_reset_mines";
@@ -52,6 +54,17 @@ public final class MineResetAction implements ActionType {
             }
 
             reset(mine);
+            return ActionResult.success();
+        }
+
+        List<String> selected = context.parameters().get(SelectMinesAction.CONTEXT_KEY);
+        if (selected != null && !selected.isEmpty()) {
+            for (String id : selected) {
+                Mine mine = SuperMines.getInstance().getMineManager().getMine(id);
+                if (mine != null) {
+                    reset(mine);
+                }
+            }
             return ActionResult.success();
         }
 

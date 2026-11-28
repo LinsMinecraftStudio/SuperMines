@@ -648,7 +648,7 @@ mre:
   action:
     supermines_reset_mines:
       name: "&bRéinitialiser les mines"
-      description: "&7Réinitialise une mine configurée, ou toutes les mines des mondes sélectionnés."
+      description: "&7Réinitialise une mine configurée, les mines sélectionnées, ou toutes les mines des mondes sélectionnés."
     supermines_respawn_regen_points:
       name: "&bFaire réapparaître les points de régénération"
       description: "&7Fait réapparaître immédiatement un point de régénération configuré, ou tous les points des mondes sélectionnés."
@@ -663,4 +663,17 @@ mre:
       description: "&7Restaure les poids modifiés plus tôt pendant le même événement."
     supermines_teleport_to_mine:
       name: "&bSe téléporter à une mine"
-      description: "&7Téléporte chaque joueur sélectionné vers une mine configurée."
+      description: "&7Téléporte chaque joueur sélectionné vers une mine configurée, ou vers une mine sélectionnée au hasard."
+    supermines_select_mines:
+      name: "&bSélectionner des mines"
+      description: "&7Sélectionne des mines pour les actions suivantes, avec un filtre de pourcentage miné."
+  condition:
+    supermines_mine_mined_percent:
+      name: "&bPourcentage miné de la mine"
+      description: "&7Exige qu'une mine soit minée dans une plage de pourcentage."
+    supermines_mine_reset_countdown:
+      name: "&bCompte à rebours de réinitialisation"
+      description: "&7Exige que la prochaine réinitialisation d'une mine soit dans une plage de secondes."
+    supermines_regen_point_pending:
+      name: "&bPoint de régénération en attente"
+      description: "&7Exige qu'un point de régénération attende sa réapparition."

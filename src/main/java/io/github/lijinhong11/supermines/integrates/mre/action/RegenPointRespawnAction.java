@@ -1,4 +1,4 @@
-package io.github.lijinhong11.supermines.integrates.mre;
+package io.github.lijinhong11.supermines.integrates.mre.action;
 
 import io.github.lijinhong11.mittelrandomevents.api.action.ActionResult;
 import io.github.lijinhong11.mittelrandomevents.api.action.ActionType;

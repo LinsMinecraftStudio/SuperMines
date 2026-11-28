@@ -648,7 +648,7 @@ mre:
   action:
     supermines_reset_mines:
       name: "&bReset Mines"
-      description: "&7Resets a configured mine, or every mine in the selected worlds."
+      description: "&7Resets a configured mine, the mines selected by Select Mines, or every mine in the selected worlds."
     supermines_respawn_regen_points:
       name: "&bRespawn Regen Points"
       description: "&7Immediately respawns a configured regen point, or every point in the selected worlds."
@@ -663,4 +663,17 @@ mre:
       description: "&7Restores weights changed earlier during the same event."
     supermines_teleport_to_mine:
       name: "&bTeleport To Mine"
-      description: "&7Teleports every selected player to a configured mine."
+      description: "&7Teleports every selected player to a configured mine, or to a random selected mine."
+    supermines_select_mines:
+      name: "&bSelect Mines"
+      description: "&7Selects mines for later actions, optionally filtered by mined percentage."
+  condition:
+    supermines_mine_mined_percent:
+      name: "&bMine Mined Percent"
+      description: "&7Requires a mine to be mined within a percentage range."
+    supermines_mine_reset_countdown:
+      name: "&bMine Reset Countdown"
+      description: "&7Requires the next reset of a mine to be within a seconds range."
+    supermines_regen_point_pending:
+      name: "&bRegen Point Pending"
+      description: "&7Requires a resource node to be waiting for its respawn."
