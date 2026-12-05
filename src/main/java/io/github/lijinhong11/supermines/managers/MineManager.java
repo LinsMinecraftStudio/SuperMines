@@ -63,6 +63,7 @@ public class MineManager extends AbstractFileObjectManager<Mine> {
         Material displayIcon = Material.getMaterial(section.getString("displayIcon", "STONE"));
         int requiredRankLevel = section.getInt("requiredRankLevel", 1);
         Location loc = section.getLocation("teleportLocation");
+        Location locWhenReset = section.getLocation("teleportLocationWhenReset");
 
         if (id == null) {
             return null;
@@ -204,6 +205,7 @@ public class MineManager extends AbstractFileObjectManager<Mine> {
                 requiredRankLevel,
                 allowedRankIds,
                 loc,
+                locWhenReset,
                 resetWarningSeconds);
         mine.setAutoPickup(section.getBoolean("autoPickup", false));
         String customResetMessage = section.getString("customResetMessage");

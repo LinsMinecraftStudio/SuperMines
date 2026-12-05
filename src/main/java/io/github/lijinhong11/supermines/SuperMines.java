@@ -1,7 +1,8 @@
 package io.github.lijinhong11.supermines;
 
 import dev.faststats.ErrorTracker;
-import dev.faststats.bukkit.BukkitContext;
+import dev.faststats.FastStatsContext;
+import dev.faststats.bukkit.FastStatsBukkit;
 import io.github.lijinhong11.mdatabase.DatabaseConnection;
 import io.github.lijinhong11.mdatabase.DatabaseParameters;
 import io.github.lijinhong11.mdatabase.enums.DatabaseType;
@@ -26,6 +27,7 @@ import io.github.lijinhong11.supermines.task.TaskMaker;
 import io.github.lijinhong11.supermines.utils.Constants;
 import java.io.File;
 import org.bstats.bukkit.Metrics;
+import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -33,10 +35,11 @@ import org.bukkit.plugin.java.JavaPlugin;
 public class SuperMines extends JavaPlugin {
     private static SuperMines instance;
 
-    private final BukkitContext fastStats = new BukkitContext.Factory(this, "1ab3a44fdc5e7bf143e597438c2154ad")
+    private final FastStatsContext fastStats = FastStatsBukkit.builder(this)
+            .token("1ab3a44fdc5e7bf143e597438c2154ad")
             .errorTrackerService(ErrorTracker.contextAware())
             .metrics(dev.faststats.Metrics.Factory::create)
-            .create();
+            .build();
 
     private MineManager mineManager;
     private TreasureManager treasureManager;
@@ -99,7 +102,7 @@ public class SuperMines extends JavaPlugin {
     public void onDisable() {
         fastStats.shutdown();
 
-        if (MreIntegration.isAvailable()) {
+        if (Bukkit.getPluginManager().isPluginEnabled("MittelRandomEvents")) {
             MreIntegration.unregister();
         }
 
@@ -162,7 +165,7 @@ public class SuperMines extends JavaPlugin {
     }
 
     private void setupIntegrations() {
-        if (MreIntegration.isAvailable()) {
+        if (Bukkit.getPluginManager().isPluginEnabled("MittelRandomEvents")) {
             MreIntegration.register();
         }
     }

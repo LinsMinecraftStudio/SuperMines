@@ -8,22 +8,11 @@ import org.bukkit.Bukkit;
 
 /**
  * Registers SuperMines action types in MittelRandomEvents.
- *
- * <p>Only call these methods after checking {@link #isAvailable()}, so this class is never
- * initialized while MittelRandomEvents is missing.
  */
 public final class MreIntegration {
     private MreIntegration() {}
 
-    public static boolean isAvailable() {
-        return Bukkit.getPluginManager().isPluginEnabled("MittelRandomEvents");
-    }
-
     public static void register() {
-        if (!isAvailable()) {
-            return;
-        }
-
         MittelRandomEventsAPI.registerActionType(new SelectMinesAction());
         MittelRandomEventsAPI.registerActionType(new MineResetAction());
         MittelRandomEventsAPI.registerActionType(new RegenPointRespawnAction());
@@ -36,7 +25,7 @@ public final class MreIntegration {
     }
 
     public static void unregister() {
-        if (!isAvailable()) {
+        if (!Bukkit.getPluginManager().isPluginEnabled("MittelRandomEvents")) {
             return;
         }
 

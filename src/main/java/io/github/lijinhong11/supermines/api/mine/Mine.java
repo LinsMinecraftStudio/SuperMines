@@ -57,6 +57,7 @@ public final class Mine implements Identified {
     private boolean onlyFillAirWhenRegenerate;
     private boolean autoPickup;
     private int requiredRankLevel;
+    private Location tpLocWhenReset;
     private Location tpLoc;
 
     @ParametersAreNonnullByDefault
@@ -154,6 +155,7 @@ public final class Mine implements Identified {
                 requiredRankLevel,
                 allowedRankIds,
                 null,
+                null,
                 new HashMap<>());
     }
 
@@ -171,6 +173,7 @@ public final class Mine implements Identified {
             int requiredRankLevel,
             Set<String> allowedRankIds,
             @Nullable Location tpLoc,
+            @Nullable Location tpLocWhenReset,
             Map<Integer, Component> warningSeconds) {
         Preconditions.checkArgument(!Strings.isNullOrEmpty(id), "Mine ID cannot be null or empty");
         Preconditions.checkArgument(id.matches(Constants.ID_PATTERN), "Mine ID cannot contain special characters");
@@ -187,6 +190,7 @@ public final class Mine implements Identified {
         this.requiredRankLevel = requiredRankLevel;
         this.allowedRankIds = allowedRankIds;
         this.warningSeconds = new Int2ObjectOpenHashMap<>(warningSeconds);
+        this.tpLocWhenReset = tpLocWhenReset;
         this.tpLoc = tpLoc;
     }
 
@@ -367,6 +371,28 @@ public final class Mine implements Identified {
     public void setAllowedRankIds(Collection<String> rankIds) {
         allowedRankIds.clear();
         allowedRankIds.addAll(rankIds);
+    }
+
+    /**
+     * Gets the teleport location when the mine reset for this mine.
+     *
+     * @return the teleport location when the mine reset, or null if not set
+     */
+    public @Nullable Location getTeleportLocationWhenReset() {
+        return tpLocWhenReset;
+    }
+
+    /**
+     * Sets the teleport location when reset for this mine.
+     *
+     * @param tpLocWhenReset the teleport location (cannot be null)
+     * @throws NullPointerException if tpLoc is null
+     */
+    public void setTeleportLocationWhenReset(Location tpLocWhenReset) {
+        Preconditions.checkNotNull(tpLocWhenReset, "teleport location cannot be null");
+
+        if (!allowEdit(MineEditEvent.Property.TELEPORT_LOCATION, this.tpLocWhenReset, tpLocWhenReset)) return;
+        this.tpLocWhenReset = tpLocWhenReset;
     }
 
     /**

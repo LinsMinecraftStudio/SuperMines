@@ -24,7 +24,8 @@ public final class MineEditEvent extends Event implements Cancellable {
         AUTO_PICKUP,
         MESSAGE_BROADCAST_MODE,
         REQUIRED_RANK_LEVEL,
-        TELEPORT_LOCATION
+        TELEPORT_LOCATION,
+        TELEPORT_LOCATION_WHEN_RESET
     }
 
     private final Mine mine;
