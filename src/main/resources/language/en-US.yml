@@ -55,6 +55,7 @@ command:
       - "<#E5C779>/sm removeResetWarning <mine> <restSeconds> <#8EA08C>- <#A7BC9C>Remove a mine reset warning task"
       - "<#E5C779>/sm setResetTime <mine> <resetSeconds> <#8EA08C>- <#A7BC9C>Set a mine's reset time"
       - "<#E5C779>/sm settp/setteleport <mine> <#8EA08C>- <#A7BC9C>Set the teleport location of the mine"
+      - "<#E5C779>/sm settpreset <mine> <#8EA08C>- <#A7BC9C>Set the teleport location after the mine resets"
       - "<#E5C779>/sm tp/teleport <mine> <#8EA08C>- <#A7BC9C>Teleport to the mine"
       - "<#E5C779>/sm setOnlyFillAir <mine> <onlyFillAir> <#8EA08C>- <#A7BC9C>Set mine only fill air when reset"
       - "<#E5C779>/sm setBroadcastResetMessages <mine> <ALL|IN_WORLD|IN_MINE|SILENT> <#8EA08C>- <#A7BC9C>Set the mine's reset message mode"
@@ -95,6 +96,7 @@ command:
       - "<#E5C779>/sm regenpoints create <id> <block> <#8EA08C>- <#A7BC9C>Add a regen point at the block you are looking at"
       - "<#E5C779>/sm regenpoints remove <point> <#8EA08C>- <#A7BC9C>Remove a regen point"
       - "<#E5C779>/sm regenpoints setRespawnSeconds <point> <seconds> <#8EA08C>- <#A7BC9C>Set the respawn delay of a regen point"
+      - "<#E5C779>/sm regenpoints setRespawnAfterBreak <point> <true|false> <#8EA08C>- <#A7BC9C>Make a point respawn right after a block is broken"
       - "<#E5C779>/sm regenpoints setBlock <point> <block> <#8EA08C>- <#A7BC9C>Set the block that respawns"
       - "<#E5C779>/sm regenpoints setDisplayName <point> <displayName> <#8EA08C>- <#A7BC9C>Set the display name"
       - "<#E5C779>/sm regenpoints tp <point> <#8EA08C>- <#A7BC9C>Teleport to a regen point"
@@ -175,6 +177,7 @@ command:
     - "&7Blocks broken: &b%broken%"
   teleport:
     set: "&aThe teleport location of mine &b%mine% &ahas been set to &d%loc%"
+    set-when-reset: "&aThe reset teleport location of mine &b%mine% &ahas been set to &d%loc%"
     no-loc: "&cThe teleport location is undefined, please contact operators for details."
     success: "&aTeleported to mine &b%mine%&a."
     success-other: "&aTeleported &b%player% &ato mine &d%mine%&a."
@@ -231,6 +234,9 @@ command:
     remove:
       success: "&aThe regen point &d%point% &ahas been removed successfully!"
     set-respawn-seconds: "&aThe respawn seconds of regen point &d%point% &ais set to &b%seconds%"
+    respawn-after-break:
+      enabled: "&aRegen point &d%point% &awill now respawn right after a block is broken."
+      disabled: "&aRegen point &d%point% &awill now respawn after the respawn seconds."
     set-block: "&aThe block of regen point &d%point% &ais set to &b%block%"
     set-display-name: "&aThe display name of regen point &d%point% &ais set to &b%displayName%"
     point-not-exists: "&cThe regen point does not exist!"
@@ -589,6 +595,17 @@ gui:
         - "&7Click to set the respawn delay of the point"
         - "&7Unit: Second(s)"
         - "&7Current: &b%seconds%"
+    set_respawn_after_break:
+      enabled:
+        name: "&bRespawn After Break: &aEnabled"
+        lore:
+          - "&7The point respawns right after a block is broken"
+          - "&7Click to disable"
+      disabled:
+        name: "&bRespawn After Break: &cDisabled"
+        lore:
+          - "&7The point respawns after the respawn seconds"
+          - "&7Click to enable"
     set_block:
       name: "&dBlock Pool"
       lore:
@@ -676,4 +693,16 @@ mre:
       description: "&7Requires the next reset of a mine to be within a seconds range."
     supermines_regen_point_pending:
       name: "&bRegen Point Pending"
-      description: "&7Requires a resource node to be waiting for its respawn."
+      description: "&7Requires a regen point to be waiting for its respawn; set pending to false to require it is not waiting."
+    supermines_mine_blocks_broken:
+      name: "&bMine Blocks Broken"
+      description: "&7Requires a mine to have broken a number of blocks within a range in the current cycle."
+    supermines_mine_occupied:
+      name: "&bMine Occupied"
+      description: "&7Requires a mine to have a number of online players inside it within a range."
+    supermines_player_in_mine:
+      name: "&bPlayer In Mine"
+      description: "&7Requires at least one selected player to be inside the configured or selected mine."
+    supermines_regen_point_countdown:
+      name: "&bRegen Point Countdown"
+      description: "&7Requires a pending regen point to respawn within a seconds range."

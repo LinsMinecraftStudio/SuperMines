@@ -25,7 +25,7 @@ public record AreaSelection(Location pos1, Location pos2, boolean sphere) {
         return new SphereArea(center, radius);
     }
 
-    // todo
+    // todo it in 1.7.0 lol
     public AreaOfBlocks toIrregularArea(PackedBlock selection) {
         return null;
     }

@@ -9,12 +9,14 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public class Sounds {
+    private Sounds() {}
+
     private static final Registry<Sound> REGISTRY = Registry.SOUNDS;
 
     public static @Nullable Sound getSound(@NotNull String key) {
         NamespacedKey k = NamespacedKey.fromString(key);
         if (k == null) {
-            SuperMines.getInstance().getLogger().severe(key + " doesn't represents a namespaced key");
+            SuperMines.getInstance().getLogger().severe(key + " doesn't represent a namespaced key");
             return null;
         }
 

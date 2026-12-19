@@ -1,13 +1,10 @@
 package io.github.lijinhong11.supermines.utils;
 
 import io.github.lijinhong11.mittellib.hook.ContentProviders;
+import io.github.lijinhong11.mittellib.hook.content.MinecraftContentProvider;
 import io.github.lijinhong11.mittellib.iface.block.PackedBlock;
 import java.util.Locale;
 import org.bukkit.Bukkit;
-import org.bukkit.Location;
-import org.bukkit.block.data.BlockData;
-import org.bukkit.inventory.ItemStack;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -20,28 +17,13 @@ public final class MineBlocks {
         String normalized = id.toLowerCase(Locale.ROOT);
         if (!normalized.contains(":") || normalized.startsWith("minecraft:")) {
             try {
-                return new VanillaBlock(Bukkit.createBlockData(normalized));
+                return new MinecraftContentProvider.PackedMinecraftBlock(
+                        Bukkit.createBlockData(normalized).getMaterial());
             } catch (IllegalArgumentException ignored) {
                 return null;
             }
         }
+
         return ContentProviders.getBlock(id);
-    }
-
-    private record VanillaBlock(BlockData data) implements PackedBlock {
-        @Override
-        public void place(@NotNull Location location) {
-            location.getBlock().setBlockData(data.clone(), false);
-        }
-
-        @Override
-        public @NotNull String getId() {
-            return data.getAsString(true);
-        }
-
-        @Override
-        public ItemStack toItem() {
-            return data.getMaterial().isItem() ? new ItemStack(data.getMaterial()) : null;
-        }
     }
 }

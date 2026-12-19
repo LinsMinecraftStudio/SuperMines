@@ -55,6 +55,7 @@ command:
       - "<#E5C779>/sm removeResetWarning <mine> <restSeconds> <#8EA08C>- <#A7BC9C>Remover aviso de reset"
       - "<#E5C779>/sm setResetTime <mine> <resetSeconds> <#8EA08C>- <#A7BC9C>Definir tempo de reset da mina"
       - "<#E5C779>/sm settp/setteleport <mine> <#8EA08C>- <#A7BC9C>Definir local de teleporte da mina"
+      - "<#E5C779>/sm settpreset <mine> <#8EA08C>- <#A7BC9C>Definir o local de teleporte após a reinicialização da mina"
       - "<#E5C779>/sm tp/teleport <mine> <#8EA08C>- <#A7BC9C>Teleportar para a mina"
       - "<#E5C779>/sm setOnlyFillAir <mine> <onlyFillAir> <#8EA08C>- <#A7BC9C>Definir mina para preencher só ar"
       - "<#E5C779>/sm setBroadcastResetMessages <mine> <ALL|IN_WORLD|IN_MINE|SILENT> <#8EA08C>- <#A7BC9C>Definir modo das mensagens de reset da mina"
@@ -95,6 +96,7 @@ command:
       - "<#E5C779>/sm regenpoints create <id> <block> <#8EA08C>- <#A7BC9C>Criar um ponto no bloco que você está olhando"
       - "<#E5C779>/sm regenpoints remove <point> <#8EA08C>- <#A7BC9C>Remover um ponto de regeneração"
       - "<#E5C779>/sm regenpoints setRespawnSeconds <point> <seconds> <#8EA08C>- <#A7BC9C>Definir o atraso de regeneração"
+      - "<#E5C779>/sm regenpoints setRespawnAfterBreak <point> <true|false> <#8EA08C>- <#A7BC9C>Regenerar logo após o bloco ser quebrado"
       - "<#E5C779>/sm regenpoints setBlock <point> <block> <#8EA08C>- <#A7BC9C>Definir o bloco que regenera"
       - "<#E5C779>/sm regenpoints setDisplayName <point> <displayName> <#8EA08C>- <#A7BC9C>Definir o nome de exibição"
       - "<#E5C779>/sm regenpoints tp <point> <#8EA08C>- <#A7BC9C>Teleportar para um ponto de regeneração"
@@ -175,6 +177,7 @@ command:
     - "&7Blocos minerados: &b%broken%"
   teleport:
     set: "&aO local de teleporte da mina &b%mine% &afoi definido para &d%loc%"
+    set-when-reset: "&aO local de teleporte após reinicialização da mina &b%mine% &afoi definido para &d%loc%"
     no-loc: "&cO local de teleporte não está definido. Contate um operador."
     success: "&aTeleportado para a mina &b%mine%&a."
     success-other: "&aO jogador &b%player% &afoi teleportado para a mina &d%mine%&a."
@@ -231,6 +234,9 @@ command:
     remove:
       success: "&aO ponto de regeneração &d%point% &afoi removido com sucesso!"
     set-respawn-seconds: "&aO atraso do ponto &d%point% &afoi definido para &b%seconds%"
+    respawn-after-break:
+      enabled: "&aO ponto &d%point% &aagora vai regenerar logo após o bloco ser quebrado."
+      disabled: "&aO ponto &d%point% &aagora vai regenerar após o tempo de regeneração."
     set-block: "&aO bloco do ponto &d%point% &afoi definido para &b%block%"
     set-display-name: "&aO nome do ponto &d%point% &afoi definido para &b%displayName%"
     point-not-exists: "&cO ponto de regeneração não existe!"
@@ -589,6 +595,17 @@ gui:
         - "&7Clique para definir o atraso do ponto"
         - "&7Unidade: Segundos"
         - "&7Atual: &b%seconds%"
+    set_respawn_after_break:
+      enabled:
+        name: "&bRegenerar Após Quebrar: &aAtivado"
+        lore:
+          - "&7O ponto regenera logo após o bloco ser quebrado"
+          - "&7Clique para desativar"
+      disabled:
+        name: "&bRegenerar Após Quebrar: &cDesativado"
+        lore:
+          - "&7O ponto regenera após o tempo de regeneração"
+          - "&7Clique para ativar"
     set_block:
       name: "&dGrupo de Blocos"
       lore:
@@ -676,4 +693,16 @@ mre:
       description: "&7Exige que a próxima redefinição de uma mina esteja em um intervalo de segundos."
     supermines_regen_point_pending:
       name: "&bPonto em Espera"
-      description: "&7Exige que um ponto esteja aguardando o reaparecimento."
+      description: "&7Exige que um ponto esteja aguardando o reaparecimento; com pending false, exige que não esteja."
+    supermines_mine_blocks_broken:
+      name: "&bBlocos Quebrados da Mina"
+      description: "&7Exige que uma mina tenha quebrado um número de blocos dentro de um intervalo no ciclo atual."
+    supermines_mine_occupied:
+      name: "&bMina Ocupada"
+      description: "&7Exige que uma mina tenha um número de jogadores online dentro dela em um intervalo."
+    supermines_player_in_mine:
+      name: "&bJogador na Mina"
+      description: "&7Exige que pelo menos um jogador selecionado esteja dentro da mina configurada ou selecionada."
+    supermines_regen_point_countdown:
+      name: "&bContagem do Ponto de Regeneração"
+      description: "&7Exige que um ponto em espera reapareça dentro de um intervalo de segundos."

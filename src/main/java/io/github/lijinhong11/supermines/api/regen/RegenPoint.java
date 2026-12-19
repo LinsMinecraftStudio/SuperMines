@@ -27,10 +27,12 @@ public final class RegenPoint implements Identified {
     private final WeightedRandomMap<PackedBlock> blocks = new WeightedRandomMap<>();
     private final Object2DoubleOpenHashMap<String> rewardChances = new Object2DoubleOpenHashMap<>();
     private final Object2DoubleOpenHashMap<String> periodicRewardChances = new Object2DoubleOpenHashMap<>();
-    private int respawnSeconds;
     private int periodicRewardIntervalBlocks;
     private @NotNull Component displayName;
     private long respawnAt;
+
+    private int respawnSeconds;
+    private boolean respawnAfterBreak; // if true, then respawnSeconds is unusable
 
     /**
      * Creates a new regen point.
@@ -204,6 +206,26 @@ public final class RegenPoint implements Identified {
     public void setRespawnSeconds(int respawnSeconds) {
         Preconditions.checkArgument(respawnSeconds >= 0, "respawnSeconds cannot be negative");
         this.respawnSeconds = respawnSeconds;
+    }
+
+    /**
+     * Checks whether the block respawns right after it is broken.
+     *
+     * <p>When this is true, the respawn seconds are not used.
+     *
+     * @return true if the block respawns right after a break
+     */
+    public boolean isRespawnAfterBreak() {
+        return respawnAfterBreak;
+    }
+
+    /**
+     * Sets whether the block respawns right after it is broken.
+     *
+     * @param respawnAfterBreak true to respawn right after a break, false to use the respawn seconds
+     */
+    public void setRespawnAfterBreak(boolean respawnAfterBreak) {
+        this.respawnAfterBreak = respawnAfterBreak;
     }
 
     /**

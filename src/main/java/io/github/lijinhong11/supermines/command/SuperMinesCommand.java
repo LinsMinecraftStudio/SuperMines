@@ -237,6 +237,11 @@ public final class SuperMinesCommand {
                                         .suggests((c, b) -> suggest(b, getRegenPointsList()))
                                         .then(Commands.argument("seconds", IntegerArgumentType.integer(0))
                                                 .executes(SuperMinesCommand::pointSeconds))))
+                        .then(Commands.literal("setRespawnAfterBreak")
+                                .then(Commands.argument("id", StringArgumentType.word())
+                                        .suggests((c, b) -> suggest(b, getRegenPointsList()))
+                                        .then(Commands.argument("respawnAfterBreak", BoolArgumentType.bool())
+                                                .executes(SuperMinesCommand::pointRespawnAfterBreak))))
                         .then(Commands.literal("setBlock")
                                 .then(Commands.argument("id", StringArgumentType.word())
                                         .suggests((c, b) -> suggest(b, getRegenPointsList()))
@@ -415,6 +420,16 @@ public final class SuperMinesCommand {
                         .then(Commands.argument("mineId", StringArgumentType.word())
                                 .suggests((c, b) -> suggest(b, getMineList()))
                                 .executes(SuperMinesCommand::setTeleport)))
+                .then(Commands.literal("settpreset")
+                        .requires(playerPermission(Constants.Permission.SET_TELEPORT))
+                        .then(Commands.argument("mineId", StringArgumentType.word())
+                                .suggests((c, b) -> suggest(b, getMineList()))
+                                .executes(SuperMinesCommand::setTeleportWhenReset)))
+                .then(Commands.literal("setteleportwhenreset")
+                        .requires(playerPermission(Constants.Permission.SET_TELEPORT))
+                        .then(Commands.argument("mineId", StringArgumentType.word())
+                                .suggests((c, b) -> suggest(b, getMineList()))
+                                .executes(SuperMinesCommand::setTeleportWhenReset)))
                 .then(Commands.literal("tp")
                         .requires(s -> s.getSender().hasPermission(Constants.Permission.TELEPORT))
                         .then(Commands.argument("mineId", StringArgumentType.word())
@@ -1058,6 +1073,23 @@ public final class SuperMinesCommand {
         return Command.SINGLE_SUCCESS;
     }
 
+    private static int pointRespawnAfterBreak(CommandContext<CommandSourceStack> c) {
+        RegenPoint p = point(c);
+        if (p == null) return missingPoint(c);
+        boolean respawnAfterBreak = BoolArgumentType.getBool(c, "respawnAfterBreak");
+        p.setRespawnAfterBreak(respawnAfterBreak);
+        SuperMines.getInstance().getRegenPointManager().saveRegenPoint(p);
+        SuperMines.getInstance()
+                .getLanguageManager()
+                .sendMessage(
+                        sender(c),
+                        respawnAfterBreak
+                                ? "command.regenpoints.respawn-after-break.enabled"
+                                : "command.regenpoints.respawn-after-break.disabled",
+                        MessageReplacement.replace("%point%", p.getRawDisplayName()));
+        return Command.SINGLE_SUCCESS;
+    }
+
     private static int pointBlock(CommandContext<CommandSourceStack> c) {
         RegenPoint p = point(c);
         PackedBlock b = block(c);
@@ -1530,6 +1562,25 @@ public final class SuperMinesCommand {
                 .sendMessage(
                         p,
                         "command.teleport.set",
+                        MessageReplacement.replace("%mine%", m.getRawDisplayName()),
+                        MessageReplacement.replace(
+                                "%loc%",
+                                SuperMines.getInstance().getLanguageManager().getParsedBlockLocation(p, location)));
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int setTeleportWhenReset(CommandContext<CommandSourceStack> c) {
+        Mine m = mine(c);
+        if (m == null) return missingMine(c);
+        Player p = player(c);
+        Location location = p.getLocation();
+        m.setTeleportLocationWhenReset(location);
+        SuperMines.getInstance().getMineManager().saveMine(m);
+        SuperMines.getInstance()
+                .getLanguageManager()
+                .sendMessage(
+                        p,
+                        "command.teleport.set-when-reset",
                         MessageReplacement.replace("%mine%", m.getRawDisplayName()),
                         MessageReplacement.replace(
                                 "%loc%",

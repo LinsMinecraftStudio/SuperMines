@@ -75,6 +75,14 @@ mine:
 
 Legacy boolean configurations are accepted: `true` maps to `ALL`, and `false` maps to `IN_MINE`. The old per-mine `broadcastResetMessages` field is replaced by the enum field when saved. Invalid mine modes fall back to the default; an invalid global default falls back to `ALL`.
 
+## Mine Reset Teleport
+
+Each mine can have a separate teleport location for players inside it when it resets. Stand at the destination and run `/sm settpreset <mineId>` (alias `/sm setteleportwhenreset <mineId>`). The location is saved as `teleportLocationWhenReset` in `data/mines.yml`. After a reset, players inside the mine go to the reset teleport location first, then the normal teleport location, then the safe top location.
+
+## Regen Point Respawn After Break
+
+A regen point can respawn right after its block is broken instead of waiting for its respawn seconds. Run `/sm regenpoints setRespawnAfterBreak <point> <true|false>` or toggle the iron pickaxe item in the regen point management GUI. The switch is saved as `respawnAfterBreak` in `data/regen-points.yml`. When it is enabled, the point's `respawnSeconds` is not used.
+
 ## Variables
 
 > `[parameter]` means an optional parameter 

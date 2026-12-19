@@ -223,10 +223,12 @@ class MineResetTask extends AbstractTask {
                                     t -> {
                                         boolean inside = mine.isPlayerInMine(player);
                                         if (inside) {
-                                            player.teleportAsync(
-                                                    mine.getTeleportLocation() != null
+                                            Location destination = mine.getTeleportLocationWhenReset() != null
+                                                    ? mine.getTeleportLocationWhenReset()
+                                                    : mine.getTeleportLocation() != null
                                                             ? mine.getTeleportLocation()
-                                                            : mine.getSafeTopLocation());
+                                                            : mine.getSafeTopLocation();
+                                            player.teleportAsync(destination);
                                         }
 
                                         if (mine.getMessageBroadcastMode()

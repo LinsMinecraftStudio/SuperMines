@@ -289,6 +289,10 @@ public class MineManager extends AbstractFileObjectManager<Mine> {
         if (object.getTeleportLocation() != null) {
             section.set("teleportLocation", object.getTeleportLocation());
         }
+
+        if (object.getTeleportLocationWhenReset() != null) {
+            section.set("teleportLocationWhenReset", object.getTeleportLocationWhenReset());
+        }
     }
 
     @Override

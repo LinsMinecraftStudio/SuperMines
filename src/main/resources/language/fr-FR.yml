@@ -55,6 +55,7 @@ command:
       - "<#E5C779>/sm removeResetWarning <mine> <restSeconds> <#8EA08C>- <#A7BC9C>Retirer un avertissement de réinitialisation"
       - "<#E5C779>/sm setResetTime <mine> <resetSeconds> <#8EA08C>- <#A7BC9C>Définir le délai de réinitialisation d'une mine"
       - "<#E5C779>/sm settp/setteleport <mine> <#8EA08C>- <#A7BC9C>Définir le point de téléportation de la mine"
+      - "<#E5C779>/sm settpreset <mine> <#8EA08C>- <#A7BC9C>Définir le point de téléportation après la réinitialisation de la mine"
       - "<#E5C779>/sm tp/teleport <mine> <#8EA08C>- <#A7BC9C>Se téléporter à la mine"
       - "<#E5C779>/sm setOnlyFillAir <mine> <onlyFillAir> <#8EA08C>- <#A7BC9C>Ne remplir que l'air lors de la réinitialisation"
       - "<#E5C779>/sm setBroadcastResetMessages <mine> <ALL|IN_WORLD|IN_MINE|SILENT> <#8EA08C>- <#A7BC9C>Choisir le mode des messages de la mine"
@@ -95,6 +96,7 @@ command:
       - "<#E5C779>/sm regenpoints create <id> <block> <#8EA08C>- <#A7BC9C>Ajouter un point sur le bloc regardé"
       - "<#E5C779>/sm regenpoints remove <point> <#8EA08C>- <#A7BC9C>Supprimer un point de régénération"
       - "<#E5C779>/sm regenpoints setRespawnSeconds <point> <seconds> <#8EA08C>- <#A7BC9C>Définir le délai de réapparition"
+      - "<#E5C779>/sm regenpoints setRespawnAfterBreak <point> <true|false> <#8EA08C>- <#A7BC9C>Réapparaître juste après la casse du bloc"
       - "<#E5C779>/sm regenpoints setBlock <point> <block> <#8EA08C>- <#A7BC9C>Définir le bloc qui réapparaît"
       - "<#E5C779>/sm regenpoints setDisplayName <point> <displayName> <#8EA08C>- <#A7BC9C>Définir le nom d'affichage"
       - "<#E5C779>/sm regenpoints tp <point> <#8EA08C>- <#A7BC9C>Se téléporter à un point"
@@ -175,6 +177,7 @@ command:
     - "&7Blocs minés : &b%broken%"
   teleport:
     set: "&aLe point de téléportation de &b%mine% &aa été défini sur &d%loc%"
+    set-when-reset: "&aLe point de téléportation après réinitialisation de &b%mine% &aa été défini sur &d%loc%"
     no-loc: "&cLe point de téléportation n'est pas défini. Contactez un opérateur."
     success: "&aTéléportation vers la mine &b%mine% &aréussie."
     success-other: "&aTéléportation de &b%player% &avers la mine &d%mine% &aréussie."
@@ -231,6 +234,9 @@ command:
     remove:
       success: "&aLe point de régénération &d%point% &aa été supprimé avec succès !"
     set-respawn-seconds: "&aLe délai de réapparition de &d%point% &aest défini sur &b%seconds%"
+    respawn-after-break:
+      enabled: "&aLe point de régénération &d%point% &aréapparaîtra juste après la casse du bloc."
+      disabled: "&aLe point de régénération &d%point% &aréapparaîtra après le délai de réapparition."
     set-block: "&aLe bloc de &d%point% &aest défini sur &b%block%"
     set-display-name: "&aLe nom de &d%point% &aest défini sur &b%displayName%"
     point-not-exists: "&cLe point de régénération n'existe pas !"
@@ -589,6 +595,17 @@ gui:
         - "&7Cliquez pour définir le délai de réapparition"
         - "&7Unité : seconde(s)"
         - "&7Actuel : &b%seconds%"
+    set_respawn_after_break:
+      enabled:
+        name: "&bRéapparition après casse : &aActivée"
+        lore:
+          - "&7Le point réapparaît juste après la casse du bloc"
+          - "&7Cliquez pour désactiver"
+      disabled:
+        name: "&bRéapparition après casse : &cDésactivée"
+        lore:
+          - "&7Le point réapparaît après le délai de réapparition"
+          - "&7Cliquez pour activer"
     set_block:
       name: "&dGroupe de blocs"
       lore:
@@ -676,4 +693,16 @@ mre:
       description: "&7Exige que la prochaine réinitialisation d'une mine soit dans une plage de secondes."
     supermines_regen_point_pending:
       name: "&bPoint de régénération en attente"
-      description: "&7Exige qu'un point de régénération attende sa réapparition."
+      description: "&7Exige qu'un point de régénération attende sa réapparition ; avec pending à false, exige qu'il ne l'attende pas."
+    supermines_mine_blocks_broken:
+      name: "&bBlocs cassés dans la mine"
+      description: "&7Exige qu'une mine ait cassé un nombre de blocs dans une plage pendant le cycle actuel."
+    supermines_mine_occupied:
+      name: "&bMine occupée"
+      description: "&7Exige qu'une mine contienne un nombre de joueurs en ligne dans une plage."
+    supermines_player_in_mine:
+      name: "&bJoueur dans la mine"
+      description: "&7Exige qu'au moins un joueur sélectionné soit dans la mine configurée ou sélectionnée."
+    supermines_regen_point_countdown:
+      name: "&bCompte à rebours du point de régénération"
+      description: "&7Exige qu'un point de régénération en attente réapparaisse dans une plage de secondes."

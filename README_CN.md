@@ -76,6 +76,14 @@ mine:
 
 兼容旧布尔配置：`true` 对应 `ALL`，`false` 对应 `IN_MINE`；旧矿区的 `broadcastResetMessages` 会在保存时改写为枚举字段。无效模式回退到矿区默认值，默认配置本身无效时使用 `ALL`。
 
+## 重置传送点
+
+每个矿区可以单独设置重置时矿区内玩家的传送位置。站在目标位置执行 `/sm settpreset <矿区ID>`（别名 `/sm setteleportwhenreset <矿区ID>`），位置保存为 `data/mines.yml` 中的 `teleportLocationWhenReset`。重置完成后，矿区内玩家优先传送到重置传送点，其次为普通传送点，最后为安全顶部位置。
+
+## 再生矿点挖后立即复生
+
+再生矿点可以开启“挖后立即复生”，方块被挖掉后立即重生，不使用复生秒数。执行 `/sm regenpoints setRespawnAfterBreak <矿点ID> <true|false>`，或在矿点管理 GUI 中点击铁镐物品切换。开关保存为 `data/regen-points.yml` 中的 `respawnAfterBreak`；开启时不使用 `respawnSeconds`。
+
 ## 变量
 
 > `[参数]` 表示可选参数  

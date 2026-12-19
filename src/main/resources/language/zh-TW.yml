@@ -56,6 +56,7 @@ command:
       - "<#E5C779>/sm removeResetWarning <礦區> <秒數> <#8EA08C>- <#A7BC9C>移除重置預警"
       - "<#E5C779>/sm setResetTime <礦區> <秒數> <#8EA08C>- <#A7BC9C>設定重置時間"
       - "<#E5C779>/sm settp/setteleport <礦區> <#8EA08C>- <#A7BC9C>設定礦區傳送點"
+      - "<#E5C779>/sm settpreset <礦區> <#8EA08C>- <#A7BC9C>設定礦區重置後的傳送點"
       - "<#E5C779>/sm tp/teleport <礦區> <#8EA08C>- <#A7BC9C>傳送到礦區"
       - "<#E5C779>/sm setOnlyFillAir <礦區> <true|false> <#8EA08C>- <#A7BC9C>僅填充空氣"
       - "<#E5C779>/sm setBroadcastResetMessages <礦區> <ALL|IN_WORLD|IN_MINE|SILENT> <#8EA08C>- <#A7BC9C>設定礦區重置訊息發送模式"
@@ -96,6 +97,7 @@ command:
       - "<#E5C779>/sm regenpoints create <id> <方塊> <#8EA08C>- <#A7BC9C>在你注視的方塊處建立再生礦點"
       - "<#E5C779>/sm regenpoints remove <礦點> <#8EA08C>- <#A7BC9C>刪除再生礦點"
       - "<#E5C779>/sm regenpoints setRespawnSeconds <礦點> <秒數> <#8EA08C>- <#A7BC9C>設定再生礦點的復生時間"
+      - "<#E5C779>/sm regenpoints setRespawnAfterBreak <礦點> <true|false> <#8EA08C>- <#A7BC9C>設定礦點被挖後是否立即復生"
       - "<#E5C779>/sm regenpoints setBlock <礦點> <方塊> <#8EA08C>- <#A7BC9C>設定復生的方塊"
       - "<#E5C779>/sm regenpoints setDisplayName <礦點> <顯示名> <#8EA08C>- <#A7BC9C>設定顯示名"
       - "<#E5C779>/sm regenpoints tp <礦點> <#8EA08C>- <#A7BC9C>傳送到再生礦點"
@@ -176,6 +178,7 @@ command:
     - "&7已挖方塊: &b%broken%"
   teleport:
     set: "&a礦區 &b%mine% &a的傳送點已設為 &d%loc%"
+    set-when-reset: "&a礦區 &b%mine% &a的重置傳送點已設為 &d%loc%"
     no-loc: "&c未設定傳送點，請聯絡管理員。"
     success: "&a已傳送到礦區 &b%mine%&a。"
     success-other: "&a已將玩家 &b%player% &a傳送到礦區 &d%mine%&a。"
@@ -232,6 +235,9 @@ command:
     remove:
       success: "&a再生礦點 &d%point% &a已刪除！"
     set-respawn-seconds: "&a再生礦點 &d%point% &a的復生時間設為 &b%seconds%"
+    respawn-after-break:
+      enabled: "&a再生礦點 &d%point% &a現在會在方塊被挖後立即復生。"
+      disabled: "&a再生礦點 &d%point% &a現在會按復生時間復生。"
     set-block: "&a再生礦點 &d%point% &a的復生方塊設為 &b%block%"
     set-display-name: "&a再生礦點 &d%point% &a的顯示名設為 &b%displayName%"
     point-not-exists: "&c該再生礦點不存在！"
@@ -590,6 +596,17 @@ gui:
         - "&7點擊設定復生延遲"
         - "&7單位: 秒"
         - "&7目前: &b%seconds%"
+    set_respawn_after_break:
+      enabled:
+        name: "&b挖後立即復生: &a開啟"
+        lore:
+          - "&7方塊被挖後立即復生"
+          - "&7點擊關閉"
+      disabled:
+        name: "&b挖後立即復生: &c關閉"
+        lore:
+          - "&7方塊按復生時間復生"
+          - "&7點擊開啟"
     set_block:
       name: "&d復生方塊池"
       lore:
@@ -677,4 +694,16 @@ mre:
       description: "&7要求礦區的下次重置時間處於指定秒數範圍內。"
     supermines_regen_point_pending:
       name: "&b再生礦點等待中"
-      description: "&7要求指定再生礦點正處於等待復生狀態。"
+      description: "&7要求指定再生礦點正處於等待復生狀態；pending 設為 false 時要求不在等待。"
+    supermines_mine_blocks_broken:
+      name: "&b礦區已挖方塊數"
+      description: "&7要求礦區在目前週期內已挖掘的方塊數處於指定範圍內。"
+    supermines_mine_occupied:
+      name: "&b礦區內玩家人數"
+      description: "&7要求礦區內的線上玩家人數處於指定範圍內。"
+    supermines_player_in_mine:
+      name: "&b玩家在礦區內"
+      description: "&7要求至少一名被選中的玩家位於指定礦區或所選礦區內。"
+    supermines_regen_point_countdown:
+      name: "&b再生礦點復生倒數"
+      description: "&7要求等待中的再生礦點在指定秒數內復生。"

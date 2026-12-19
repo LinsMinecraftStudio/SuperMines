@@ -256,6 +256,14 @@ public class Constants {
                                 p,
                                 MessageReplacement.replace("%seconds%", String.valueOf(i)));
 
+        public static final BiFunction<Player, Boolean, ItemStack> SET_RESPAWN_AFTER_BREAK =
+                (p, b) -> SuperMines.getInstance()
+                        .getLanguageManager()
+                        .getMessagedItem(
+                                Material.IRON_PICKAXE,
+                                "gui.regen-point-management.set_respawn_after_break." + (b ? "enabled" : "disabled"),
+                                p);
+
         public static final Function<Player, ItemStack> SET_REGEN_BLOCK = p -> SuperMines.getInstance()
                 .getLanguageManager()
                 .getMessagedItem(Material.COAL_ORE, "gui.regen-point-management.set_block", p);

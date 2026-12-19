@@ -104,6 +104,14 @@ public class RegenPointManager extends AbstractFileObjectManager<RegenPoint> {
     public void startup() {
         long now = System.currentTimeMillis();
         for (RegenPoint point : points.values()) {
+            if (point.isRespawnAfterBreak()) {
+                if (point.getRespawnAt() > 0) {
+                    point.setRespawnAt(0);
+                    saveRegenPoint(point);
+                }
+                continue;
+            }
+
             if (point.getRespawnSeconds() == 0) {
                 if (point.getRespawnAt() > 0) {
                     point.setRespawnAt(0);
@@ -179,6 +187,7 @@ public class RegenPointManager extends AbstractFileObjectManager<RegenPoint> {
         }
         point.setDisplayName(name);
         point.setRespawnAt(section.getLong("respawnAt", 0L));
+        point.setRespawnAfterBreak(section.getBoolean("respawnAfterBreak", false));
         ConfigurationSection rewardsSection = section.getConfigurationSection("rewards");
         if (rewardsSection != null) {
             for (String treasureId : rewardsSection.getKeys(false)) {
@@ -233,6 +242,7 @@ public class RegenPointManager extends AbstractFileObjectManager<RegenPoint> {
         if (object.getRespawnAt() > 0) {
             section.set("respawnAt", object.getRespawnAt());
         }
+        section.set("respawnAfterBreak", object.isRespawnAfterBreak());
     }
 
     @Override
@@ -284,6 +294,13 @@ public class RegenPointManager extends AbstractFileObjectManager<RegenPoint> {
             points.put(id, point);
             byLocation.put(locationKey, point);
             deferredPointIds.remove(id);
+            if (point.isRespawnAfterBreak()) {
+                if (point.getRespawnAt() > 0) {
+                    point.setRespawnAt(0);
+                    saveRegenPoint(point);
+                }
+                continue;
+            }
             if (point.getRespawnSeconds() == 0 && point.getRespawnAt() > 0) {
                 point.setRespawnAt(0);
                 saveRegenPoint(point);
@@ -398,6 +415,17 @@ public class RegenPointManager extends AbstractFileObjectManager<RegenPoint> {
         }
 
         giveIndependentRewards(point, player);
+        if (point.isRespawnAfterBreak()) {
+            cancelRespawn(point);
+            long generation = nextGeneration(point);
+            SuperMines.getInstance()
+                    .getTaskMaker()
+                    .runSync(
+                            point.getLocation(),
+                            () -> respawn(point, RegenPointRespawnEvent.Cause.SCHEDULED, generation));
+            return;
+        }
+
         if (point.getRespawnSeconds() <= 0) {
             return;
         }

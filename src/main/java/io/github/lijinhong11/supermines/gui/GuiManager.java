@@ -748,6 +748,18 @@ public final class GuiManager {
                             return false;
                         }));
 
+        // Respawn After Break
+        gui.putItem(
+                slot(3, 5),
+                ButtonItem.clickable(
+                        Constants.Items.SET_RESPAWN_AFTER_BREAK.apply(p, point.isRespawnAfterBreak()), (g, e) -> {
+                            if (!checkPermission(p, Constants.Permission.REGEN_POINTS)) return false;
+                            point.setRespawnAfterBreak(!point.isRespawnAfterBreak());
+                            SuperMines.getInstance().getRegenPointManager().saveRegenPoint(point);
+                            reopen.run();
+                            return false;
+                        }));
+
         // Block Pool
         gui.putItem(slot(3, 6), ButtonItem.clickable(Constants.Items.SET_REGEN_BLOCK.apply(p), (g, e) -> {
             if (!checkPermission(p, Constants.Permission.REGEN_POINTS)) return false;
@@ -1132,9 +1144,11 @@ public final class GuiManager {
                                 p,
                                 pending
                                         ? "gui.regenpoints.status.respawning"
-                                        : point.getRespawnSeconds() == 0
-                                                ? "gui.regenpoints.status.disabled"
-                                                : "gui.regenpoints.status.ready"));
+                                        : point.isRespawnAfterBreak()
+                                                ? "gui.regenpoints.status.ready"
+                                                : point.getRespawnSeconds() == 0
+                                                        ? "gui.regenpoints.status.disabled"
+                                                        : "gui.regenpoints.status.ready"));
         MessageReplacement remainingSeconds = MessageReplacement.replace("%remaining%", String.valueOf(remaining));
         return SuperMines.getInstance()
                 .getLanguageManager()
